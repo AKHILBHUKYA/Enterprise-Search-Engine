@@ -6,6 +6,7 @@ import java.nio.ByteBuffer;
 import java.nio.channels.FileChannel;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 import java.util.concurrent.atomic.AtomicLong;
 
 /**
@@ -46,6 +47,9 @@ public class WriteAheadLog implements AutoCloseable {
      */
     public synchronized long append(long txnId, int pageId, byte[] beforeImage, byte[] afterImage)
             throws IOException {
+        Objects.requireNonNull(beforeImage, "beforeImage must not be null");
+        Objects.requireNonNull(afterImage, "afterImage must not be null");
+
         long lsn = nextLsn.getAndIncrement();
         LogRecord record = new LogRecord(lsn, txnId, pageId, beforeImage, afterImage);
         byte[] data = record.serialize();

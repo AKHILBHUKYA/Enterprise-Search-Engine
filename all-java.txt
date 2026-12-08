@@ -1,0 +1,516 @@
+==== C:\Users\BHUKYA AKHIL\inventory-engine\src\main\java\com\paarth\engine\InventoryApplication.java ==== 
+
+package com.paarth.engine;
+
+import org.springframework.boot.SpringApplication;
+import org.springframework.boot.autoconfigure.SpringBootApplication;
+
+@SpringBootApplication
+public class InventoryApplication {
+    public static void main(String[] args) {
+        SpringApplication.run(InventoryApplication.class, args);
+        System.out.println("INVENTORY ENGINE SERVER STARTED!");
+    }
+}
+==== C:\Users\BHUKYA AKHIL\inventory-engine\src\main\java\com\paarth\engine\Main.java ==== 
+
+package com.paarth.engine;
+
+import com.paarth.engine.storage.DiskManager;
+import com.paarth.engine.storage.Page;
+
+import java.nio.charset.StandardCharsets;
+import java.util.Arrays;
+
+public class Main {
+
+    public static void main(String[] args) {
+
+        String dbPath = "inventory.db";
+
+        try (DiskManager disk = new DiskManager(dbPath)) {
+
+            System.out.println("================================");
+            System.out.println("  INVENTORY STORAGE ENGINE");
+            System.out.println("================================");
+
+            // 1. Allocate page
+            int pageId = disk.allocatePage();
+            System.out.println("Page allocated: " + pageId);
+
+            // 2. Create page and write data
+            Page page = new Page(pageId);
+
+            String message = "Hello! Inventory Engine is working.";
+            byte[] data = message.getBytes(StandardCharsets.UTF_8);
+
+            System.arraycopy(data, 0, page.getData(), 0, data.length);
+            page.markDirty();
+
+            System.out.println("Page created: " + page.getPageId());
+            System.out.println("Page size: " + Page.PAGE_SIZE + " bytes");
+
+            // 3. Write page to disk
+            disk.writePage(page);
+            System.out.println("Data written to disk successfully!");
+
+            // 4. Read page from disk
+            Page readPage = disk.readPage(pageId);
+
+            byte[] readData = Arrays.copyOf(
+                readPage.getData(), data.length
+            );
+
+            String result = new String(
+                readData, StandardCharsets.UTF_8
+            );
+
+            System.out.println("Data read: " + result);
+
+            // 5. Verify
+            System.out.println(
+                "Verification: " +
+                (message.equals(result) ? "PASSED" : "FAILED")
+            );
+
+            System.out.println("Database pages: "
+                + disk.getFileSizeInPages());
+
+            System.out.println("================================");
+            System.out.println("  ENGINE EXECUTION COMPLETED");
+            System.out.println("================================");
+
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+    }
+}
+==== C:\Users\BHUKYA AKHIL\inventory-engine\src\main\java\com\paarth\engine\api\InventoryController.java ==== 
+
+package com.paarth.engine.api;
+
+import org.springframework.web.bind.annotation.*;
+import java.util.*;
+import java.util.concurrent.atomic.AtomicInteger;
+
+@RestController
+@RequestMapping("/api/products")
+@CrossOrigin
+public class InventoryController {
+
+    private final Map<Integer, Product> products = new LinkedHashMap<>();
+    private final AtomicInteger ids = new AtomicInteger(1);
+
+    public InventoryController() {
+        add("Organic Bananas", "Fruits", 245, 100, 2.99, "Fresh Farms Co.");
+        add("Fresh Milk", "Dairy", 156, 150, 3.99, "Dairy Best");
+        add("Wheat Bread", "Bakery", 0, 50, 2.49, "Golden Bakery");
+        add("Range Eggs", "Dairy", 89, 100, 5.99, "Sunny Farm");
+        add("Cherry Tomatoes", "Vegetables", 178, 80, 4.99, "Green Valley");
+        add("Chicken Breast", "Meat", 124, 100, 8.99, "Premium Meats");
+        add("Greek Yogurt", "Dairy", 0, 60, 4.49, "Dairy Best");
+    }
+
+    private void add(String name, String category, int quantity,
+                     int minStock, double price, String supplier) {
+        int id = ids.getAndIncrement();
+        products.put(id, new Product(id, name, category, quantity,
+                minStock, price, supplier));
+    }
+
+    @GetMapping
+    public synchronized Collection<Product> getAll() {
+        return new ArrayList<>(products.values());
+    }
+
+    @PostMapping
+    public synchronized Product create(@RequestBody Product p) {
+        int id = ids.getAndIncrement();
+        p.id = id;
+        products.put(id, p);
+        return p;
+    }
+
+    @PutMapping("/{id}")
+    public synchronized Product update(@PathVariable int id,
+                                         @RequestBody Product p) {
+        if (!products.containsKey(id)) {
+            throw new NoSuchElementException("Product not found");
+        }
+        p.id = id;
+        products.put(id, p);
+        return p;
+    }
+
+    @DeleteMapping("/{id}")
+    public synchronized void delete(@PathVariable int id) {
+        products.remove(id);
+    }
+
+    @PatchMapping("/{id}/stock")
+    public synchronized Product updateStock(@PathVariable int id,
+            @RequestParam int change) {
+        Product p = products.get(id);
+        if (p == null) throw new NoSuchElementException("Product not found");
+        if (p.quantity + change < 0)
+            throw new IllegalArgumentException("Insufficient stock");
+        p.quantity += change;
+        return p;
+    }
+
+    public static class Product {
+        public int id;
+        public String name;
+        public String category;
+        public int quantity;
+        public int minStock;
+        public double price;
+        public String supplier;
+
+        public Product() {}
+
+        public Product(int id, String name, String category, int quantity,
+                       int minStock, double price, String supplier) {
+            this.id = id;
+            this.name = name;
+            this.category = category;
+            this.quantity = quantity;
+            this.minStock = minStock;
+            this.price = price;
+            this.supplier = supplier;
+        }
+    }
+}
+==== C:\Users\BHUKYA AKHIL\inventory-engine\src\main\java\com\paarth\engine\storage\DiskManager.java ==== 
+package com.paarth.engine.storage;
+
+import java.io.IOException;
+import java.io.RandomAccessFile;
+import java.nio.channels.FileChannel;
+import java.util.concurrent.atomic.AtomicInteger;
+
+/**
+ * Owns the single backing file for the database and translates page IDs
+ * into byte offsets. This is the ONLY class allowed to touch the raw file.
+ * Every other component (buffer pool, WAL) goes through this.
+ *
+ * Page ID 0, 1, 2, ... map to byte offsets 0, PAGE_SIZE, 2*PAGE_SIZE, ...
+ */
+public class DiskManager implements AutoCloseable {
+
+    private final RandomAccessFile dbFile;
+    private final FileChannel channel;
+    private final AtomicInteger nextPageId;
+
+    public DiskManager(String dbFilePath) throws IOException {
+        this.dbFile = new RandomAccessFile(dbFilePath, "rw");
+        this.channel = dbFile.getChannel();
+        long fileLength = dbFile.length();
+        int existingPageCount = (int) (fileLength / Page.PAGE_SIZE);
+        this.nextPageId = new AtomicInteger(existingPageCount);
+    }
+
+    public int allocatePage() {
+        return nextPageId.getAndIncrement();
+    }
+
+    public synchronized Page readPage(int pageId) throws IOException {
+        long offset = (long) pageId * Page.PAGE_SIZE;
+        if (offset + Page.PAGE_SIZE > dbFile.length()) {
+            throw new IOException("Attempted to read page " + pageId
+                    + " which is beyond end of file");
+        }
+        byte[] buffer = new byte[Page.PAGE_SIZE];
+        dbFile.seek(offset);
+        dbFile.readFully(buffer);
+        return new Page(pageId, buffer);
+    }
+
+    public synchronized void writePage(Page page) throws IOException {
+        long offset = (long) page.getPageId() * Page.PAGE_SIZE;
+        dbFile.seek(offset);
+        dbFile.write(page.getData());
+        channel.force(true);
+        page.clearDirty();
+    }
+
+    public synchronized long getFileSizeInPages() throws IOException {
+        return dbFile.length() / Page.PAGE_SIZE;
+    }
+
+    @Override
+    public void close() throws IOException {
+        channel.close();
+        dbFile.close();
+    }
+}==== C:\Users\BHUKYA AKHIL\inventory-engine\src\main\java\com\paarth\engine\storage\Page.java ==== 
+package com.paarth.engine.storage;
+
+import java.util.Arrays;
+
+/**
+ * Fixed-size unit of disk I/O. Every page on disk and in the buffer pool
+ * is exactly PAGE_SIZE bytes. Higher layers (B+Tree nodes, WAL records)
+ * serialize themselves into this raw byte array.
+ */
+public class Page {
+
+    public static final int PAGE_SIZE = 4096; // 4KB, matches typical OS page size
+
+    private final int pageId;
+    private final byte[] data;
+    private boolean dirty; // true if modified since last flush to disk
+
+    public Page(int pageId) {
+        this.pageId = pageId;
+        this.data = new byte[PAGE_SIZE];
+        this.dirty = false;
+    }
+
+    public Page(int pageId, byte[] data) {
+        if (data.length != PAGE_SIZE) {
+            throw new IllegalArgumentException(
+                "Page data must be exactly " + PAGE_SIZE + " bytes, got " + data.length);
+        }
+        this.pageId = pageId;
+        this.data = data;
+        this.dirty = false;
+    }
+
+    public int getPageId() {
+        return pageId;
+    }
+
+    public byte[] getData() {
+        return data;
+    }
+
+    public boolean isDirty() {
+        return dirty;
+    }
+
+    public void markDirty() {
+        this.dirty = true;
+    }
+
+    public void clearDirty() {
+        this.dirty = false;
+    }
+
+    /** Overwrite this page's bytes (e.g. after reading fresh data from disk). */
+    public void setData(byte[] newData) {
+        if (newData.length != PAGE_SIZE) {
+            throw new IllegalArgumentException(
+                "Page data must be exactly " + PAGE_SIZE + " bytes, got " + newData.length);
+        }
+        System.arraycopy(newData, 0, this.data, 0, PAGE_SIZE);
+    }
+
+    @Override
+    public boolean equals(Object o) {
+        if (this == o) return true;
+        if (!(o instanceof Page)) return false;
+        Page other = (Page) o;
+        return pageId == other.pageId && Arrays.equals(data, other.data);
+    }
+
+    @Override
+    public int hashCode() {
+        return pageId;
+    }
+}==== C:\Users\BHUKYA AKHIL\inventory-engine\src\main\java\com\paarth\engine\wal\LogRecord.java ==== 
+package com.paarth.engine.wal;
+
+import java.io.ByteArrayOutputStream;
+import java.io.IOException;
+import java.nio.ByteBuffer;
+import java.nio.charset.StandardCharsets;
+
+/**
+ * A single entry in the write-ahead log. Before any page is modified on
+ * disk, a LogRecord describing that change must be written and flushed to
+ * the log file first -- this is the "write-ahead" rule that makes crash
+ * recovery possible.
+ *
+ * Each record captures enough information to redo the change (if it was
+ * committed but the page write never made it to disk) or undo it (if the
+ * transaction never committed).
+ *
+ * Wire format (all fields fixed-size except the two byte arrays, which are
+ * length-prefixed):
+ *   [8 bytes] lsn (long)
+ *   [8 bytes] txnId (long)
+ *   [4 bytes] pageId (int)
+ *   [4 bytes] beforeImage length (int) + beforeImage bytes
+ *   [4 bytes] afterImage length (int)  + afterImage bytes
+ */
+public class LogRecord {
+
+    private final long lsn;           // Log Sequence Number -- monotonically increasing
+    private final long txnId;         // which transaction made this change
+    private final int pageId;         // which page was modified
+    private final byte[] beforeImage; // page contents before the change (for undo)
+    private final byte[] afterImage;  // page contents after the change (for redo)
+
+    public LogRecord(long lsn, long txnId, int pageId, byte[] beforeImage, byte[] afterImage) {
+        this.lsn = lsn;
+        this.txnId = txnId;
+        this.pageId = pageId;
+        this.beforeImage = beforeImage;
+        this.afterImage = afterImage;
+    }
+
+    public long getLsn() {
+        return lsn;
+    }
+
+    public long getTxnId() {
+        return txnId;
+    }
+
+    public int getPageId() {
+        return pageId;
+    }
+
+    public byte[] getBeforeImage() {
+        return beforeImage;
+    }
+
+    public byte[] getAfterImage() {
+        return afterImage;
+    }
+
+    /** Serializes this record to bytes for writing to the log file. */
+    public byte[] serialize() throws IOException {
+        ByteArrayOutputStream baos = new ByteArrayOutputStream();
+        ByteBuffer header = ByteBuffer.allocate(8 + 8 + 4 + 4 + 4);
+        header.putLong(lsn);
+        header.putLong(txnId);
+        header.putInt(pageId);
+        header.putInt(beforeImage.length);
+        header.putInt(afterImage.length);
+        baos.write(header.array());
+        baos.write(beforeImage);
+        baos.write(afterImage);
+        return baos.toByteArray();
+    }
+
+    /**
+     * Deserializes one record starting at the current position of the
+     * buffer. Advances the buffer's position past the record it read.
+     */
+    public static LogRecord deserialize(ByteBuffer buffer) {
+        long lsn = buffer.getLong();
+        long txnId = buffer.getLong();
+        int pageId = buffer.getInt();
+        int beforeLen = buffer.getInt();
+        int afterLen = buffer.getInt();
+
+        byte[] before = new byte[beforeLen];
+        buffer.get(before);
+        byte[] after = new byte[afterLen];
+        buffer.get(after);
+
+        return new LogRecord(lsn, txnId, pageId, before, after);
+    }
+
+    @Override
+    public String toString() {
+        return "LogRecord{lsn=" + lsn + ", txnId=" + txnId + ", pageId=" + pageId
+            + ", beforeLen=" + beforeImage.length + ", afterLen=" + afterImage.length + "}";
+    }
+}==== C:\Users\BHUKYA AKHIL\inventory-engine\src\main\java\com\paarth\engine\wal\WriteAheadLog.java ==== 
+package com.paarth.engine.wal;
+
+import java.io.IOException;
+import java.io.RandomAccessFile;
+import java.nio.ByteBuffer;
+import java.nio.channels.FileChannel;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.concurrent.atomic.AtomicLong;
+
+/**
+ * Owns the write-ahead log file. Every modification to a page must be
+ * appended here -- and flushed to disk -- BEFORE the corresponding page
+ * write happens. This ordering is what "write-ahead" means, and it's the
+ * foundation crash recovery depends on: if the process dies mid-write, the
+ * log has a durable record of what was supposed to happen, and it can be
+ * replayed on restart.
+ *
+ * This is intentionally the simplest possible WAL: append-only, no
+ * checkpointing yet, no undo/redo logic yet -- just durable, ordered
+ * logging and the ability to read every record back. Checkpointing and
+ * actual recovery (replaying records into page state) come next.
+ */
+public class WriteAheadLog implements AutoCloseable {
+
+    private final RandomAccessFile logFile;
+    private final FileChannel channel;
+    private final AtomicLong nextLsn;
+
+    public WriteAheadLog(String logFilePath) throws IOException {
+        this.logFile = new RandomAccessFile(logFilePath, "rw");
+        this.channel = logFile.getChannel();
+        long maxLsn = -1;
+        for (LogRecord record : readAll()) {
+            if (record.getLsn() > maxLsn) {
+                maxLsn = record.getLsn();
+            }
+        }
+        this.nextLsn = new AtomicLong(maxLsn + 1);
+    }
+
+    /**
+     * Appends a record to the log and forces it to disk before returning.
+     * This fsync is non-negotiable -- it's the durability guarantee the
+     * rest of the system relies on. Returns the LSN assigned to this record.
+     */
+    public synchronized long append(long txnId, int pageId, byte[] beforeImage, byte[] afterImage)
+            throws IOException {
+        long lsn = nextLsn.getAndIncrement();
+        LogRecord record = new LogRecord(lsn, txnId, pageId, beforeImage, afterImage);
+        byte[] data = record.serialize();
+
+        ByteBuffer lengthPrefix = ByteBuffer.allocate(4);
+        lengthPrefix.putInt(data.length);
+
+        logFile.seek(logFile.length());
+        logFile.write(lengthPrefix.array());
+        logFile.write(data);
+        channel.force(true);
+
+        return lsn;
+    }
+
+    /**
+     * Reads every record currently in the log file, in the order they
+     * were written. Used both by tests (to verify durability) and later
+     * by the recovery process (to replay history on startup).
+     */
+    public synchronized List<LogRecord> readAll() throws IOException {
+        List<LogRecord> records = new ArrayList<>();
+        long fileLength = logFile.length();
+        logFile.seek(0);
+
+        long position = 0;
+        while (position < fileLength) {
+            byte[] lengthBytes = new byte[4];
+            logFile.readFully(lengthBytes);
+            int recordLength = ByteBuffer.wrap(lengthBytes).getInt();
+
+            byte[] recordBytes = new byte[recordLength];
+            logFile.readFully(recordBytes);
+
+            records.add(LogRecord.deserialize(ByteBuffer.wrap(recordBytes)));
+            position += 4 + recordLength;
+        }
+        return records;
+    }
+
+    @Override
+    public void close() throws IOException {
+        channel.close();
+        logFile.close();
+    }
+}

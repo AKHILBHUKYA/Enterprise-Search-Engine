@@ -1,0 +1,2816 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ENTERPRISE INVENTORY MANAGEMENT ENGINE — Inventory Management System Dashboard</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+  <script src="https://unpkg.com/lucide@0.469.0/dist/umd/lucide.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <style>
+    :root {
+      /* Exact Uploaded Image Palette */
+      --bg-canvas: #DDD3D0;
+      --bg-cream: #FAF7F6;
+      --surface-white: #FFFFFF;
+      --surface-muted: #F4EFEA;
+      --charcoal-dark: #2B2625;
+      --charcoal-hover: #3B3433;
+      --taupe-border: #E5DCDA;
+      --taupe-ring: #CFC4C0;
+      --text-primary: #2B2625;
+      --text-secondary: #7A7371;
+      --text-muted: #9E9694;
+      --accent-green: #22A06B;
+      --accent-coral: #E35B5B;
+      --accent-blue: #3B66F5;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: var(--bg-canvas);
+      color: var(--text-primary);
+      margin: 0;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    .mono { font-family: 'JetBrains Mono', monospace; }
+
+    /* Clean Crisp Cards from Reference Image */
+    .studio-card {
+      background: var(--surface-white);
+      border: 1px solid var(--taupe-border);
+      border-radius: 18px;
+      box-shadow: 0 10px 28px -12px rgba(43, 38, 37, 0.12);
+      transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1),
+                  box-shadow 0.24s ease,
+                  border-color 0.24s ease;
+    }
+
+    .studio-card:hover {
+      transform: translateY(-3px);
+      border-color: #C7B9B5;
+      box-shadow: 0 18px 36px -14px rgba(43, 38, 37, 0.20);
+    }
+
+    .charcoal-panel {
+      background: var(--charcoal-dark);
+      color: #FFFFFF;
+      border-radius: 18px;
+      box-shadow: 0 16px 34px -14px rgba(43, 38, 37, 0.38);
+      transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1),
+                  box-shadow 0.24s ease;
+    }
+
+    /* Animated Charcoal & Warm Neutral Buttons */
+    .btn-charcoal {
+      background-color: var(--charcoal-dark);
+      color: #FFFFFF;
+      font-weight: 600;
+      border-radius: 10px;
+      border: 1px solid var(--charcoal-dark);
+      position: relative;
+      overflow: hidden;
+      transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1),
+                  background-color 0.2s ease,
+                  box-shadow 0.22s ease;
+    }
+
+    .btn-charcoal:hover:not(:disabled) {
+      background-color: var(--charcoal-hover);
+      transform: translateY(-2px);
+      box-shadow: 0 10px 20px -8px rgba(43, 38, 37, 0.45);
+    }
+
+    .btn-charcoal:active:not(:disabled) {
+      transform: translateY(0) scale(0.97);
+    }
+
+    .btn-charcoal:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .btn-taupe {
+      background-color: var(--surface-white);
+      color: var(--charcoal-dark);
+      font-weight: 600;
+      border-radius: 10px;
+      border: 1px solid var(--taupe-border);
+      transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1),
+                  background-color 0.2s ease,
+                  border-color 0.2s ease,
+                  box-shadow 0.2s ease;
+    }
+
+    .btn-taupe:hover:not(:disabled) {
+      background-color: var(--surface-muted);
+      border-color: var(--charcoal-dark);
+      transform: translateY(-2px);
+      box-shadow: 0 8px 18px -8px rgba(43, 38, 37, 0.20);
+    }
+
+    .btn-taupe:active:not(:disabled) {
+      transform: translateY(0) scale(0.97);
+    }
+
+    /* Left Charcoal Sidebar */
+    .charcoal-sidebar {
+      background-color: var(--charcoal-dark);
+      color: #FFFFFF;
+      box-shadow: 8px 0 28px -12px rgba(43, 38, 37, 0.25);
+    }
+
+    .nav-link-btn {
+      position: relative;
+      color: #B8B0AE;
+      border-radius: 12px;
+      transition: all 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .nav-link-btn:hover {
+      color: #FFFFFF;
+      background-color: rgba(255, 255, 255, 0.08);
+      transform: translateX(4px);
+    }
+
+    .nav-link-btn.active {
+      background-color: #FFFFFF;
+      color: var(--charcoal-dark);
+      font-weight: 700;
+      box-shadow: 0 8px 18px -6px rgba(0, 0, 0, 0.35);
+      transform: translateX(3px);
+    }
+
+    .nav-link-btn.active i {
+      color: var(--charcoal-dark);
+    }
+
+    /* Inputs */
+    .input-field {
+      background-color: var(--surface-muted);
+      color: var(--charcoal-dark);
+      border: 1px solid var(--taupe-border);
+      transition: border-color 0.2s ease, background-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .input-field::placeholder {
+      color: var(--text-muted);
+    }
+
+    .input-field:focus {
+      outline: none;
+      background-color: #FFFFFF;
+      border-color: var(--charcoal-dark);
+      box-shadow: 0 0 0 3px rgba(43, 38, 37, 0.10);
+    }
+
+    /* Creamy & Warm Gray Sign-In Modal Theme */
+    .creamy-auth-card {
+      background: linear-gradient(180deg, #FAF7F6 0%, #F1EBE9 100%);
+      border: 1px solid #D8CECB;
+      border-radius: 20px;
+      color: #2B2625;
+      box-shadow: 0 26px 56px -14px rgba(43, 38, 37, 0.36);
+    }
+
+    .creamy-input {
+      background-color: #FFFFFF;
+      color: #2B2625;
+      border: 1px solid #D6CBC8;
+      transition: all 0.2s ease;
+    }
+
+    .creamy-input:focus {
+      outline: none;
+      border-color: #2B2625;
+      box-shadow: 0 0 0 3px rgba(43, 38, 37, 0.12);
+    }
+
+    .view-panel {
+      animation: panelFadeIn 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    @keyframes panelFadeIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    body.table-compact th,
+    body.table-compact td {
+      padding-top: 0.45rem !important;
+      padding-bottom: 0.45rem !important;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- TOAST NOTIFICATIONS -->
+  <div id="toast-stack" class="fixed bottom-6 right-5 z-[70] flex flex-col gap-2.5 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
+
+  <!-- MAIN APPLICATION SHELL (NO BOTTOM DOCK) -->
+  <div id="app-root" class="min-h-screen flex flex-col lg:flex-row">
+
+    <!-- LEFT CHARCOAL SIDEBAR (EXACT COLOR FROM IMAGE) -->
+    <aside id="main-sidebar" class="charcoal-sidebar w-full lg:w-64 shrink-0 flex flex-col justify-between z-30">
+      <div>
+        <div class="px-5 py-5 border-b border-white/10 flex items-center justify-between">
+          <div class="flex items-center gap-3 min-w-0">
+            <div class="w-10 h-10 rounded-xl bg-white text-[#2B2625] flex items-center justify-center shrink-0 font-extrabold shadow">
+              <i data-lucide="layers" class="w-5 h-5"></i>
+            </div>
+            <div class="min-w-0">
+              <div class="text-[11px] font-extrabold tracking-wider uppercase text-white leading-tight">
+                INVENTORY ENGINE
+              </div>
+              <div class="text-[11px] text-[#B8B0AE] truncate mt-0.5">
+                Management Dashboard
+              </div>
+            </div>
+          </div>
+
+          <button id="mobile-nav-toggle" aria-label="Toggle navigation menu"
+            class="lg:hidden p-2 rounded-xl text-[#B8B0AE] hover:text-white hover:bg-white/10 transition">
+            <i data-lucide="menu" class="w-5 h-5"></i>
+          </button>
+        </div>
+
+        <nav id="sidebar-nav" class="hidden lg:flex flex-col py-4 px-3 gap-1.5" aria-label="Primary Navigation">
+          <button data-route="overview" class="nav-link-btn active flex items-center gap-3 px-4 py-2.5 text-xs text-left">
+            <i data-lucide="home" class="w-4 h-4 shrink-0"></i>
+            <span>Overview</span>
+          </button>
+          <button data-route="inventory" class="nav-link-btn flex items-center gap-3 px-4 py-2.5 text-xs text-left">
+            <i data-lucide="package" class="w-4 h-4 shrink-0"></i>
+            <span>Inventory</span>
+          </button>
+          <button data-route="search" class="nav-link-btn flex items-center gap-3 px-4 py-2.5 text-xs text-left">
+            <i data-lucide="search" class="w-4 h-4 shrink-0"></i>
+            <span>Search</span>
+          </button>
+          <button data-route="categories" class="nav-link-btn flex items-center gap-3 px-4 py-2.5 text-xs text-left">
+            <i data-lucide="tags" class="w-4 h-4 shrink-0"></i>
+            <span>Categories</span>
+          </button>
+          <button data-route="purchase-orders" class="nav-link-btn flex items-center gap-3 px-4 py-2.5 text-xs text-left">
+            <i data-lucide="shopping-bag" class="w-4 h-4 shrink-0"></i>
+            <span>Purchase Orders</span>
+          </button>
+          <button data-route="suppliers" class="nav-link-btn flex items-center gap-3 px-4 py-2.5 text-xs text-left">
+            <i data-lucide="truck" class="w-4 h-4 shrink-0"></i>
+            <span>Suppliers</span>
+          </button>
+          <button data-route="customers" class="nav-link-btn flex items-center gap-3 px-4 py-2.5 text-xs text-left">
+            <i data-lucide="users" class="w-4 h-4 shrink-0"></i>
+            <span>Customers</span>
+          </button>
+          <button data-route="reports" class="nav-link-btn flex items-center gap-3 px-4 py-2.5 text-xs text-left">
+            <i data-lucide="bar-chart-2" class="w-4 h-4 shrink-0"></i>
+            <span>Reports</span>
+          </button>
+          <button data-route="messages" class="nav-link-btn flex items-center justify-between px-4 py-2.5 text-xs text-left">
+            <span class="flex items-center gap-3">
+              <i data-lucide="mail" class="w-4 h-4 shrink-0"></i>
+              <span>Inbox</span>
+            </span>
+            <span id="sidebar-inbox-count" class="px-2 py-0.5 rounded-full text-[10px] mono bg-white/15 text-white">4</span>
+          </button>
+          <button data-route="audit-logs" class="nav-link-btn flex items-center gap-3 px-4 py-2.5 text-xs text-left">
+            <i data-lucide="file-text" class="w-4 h-4 shrink-0"></i>
+            <span>Audit Logs</span>
+          </button>
+          <button data-route="settings" class="nav-link-btn flex items-center gap-3 px-4 py-2.5 text-xs text-left">
+            <i data-lucide="settings" class="w-4 h-4 shrink-0"></i>
+            <span>Settings</span>
+          </button>
+        </nav>
+      </div>
+
+      <div class="p-4 border-t border-white/10 hidden lg:block">
+        <div class="p-3 rounded-xl bg-white/5 border border-white/10 text-[11px] text-[#B8B0AE]">
+          <div class="font-semibold text-white">Currency: INR (&#8377;)</div>
+          <div class="mt-0.5">Live Warehouse &amp; SKU Sync</div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- MAIN RIGHT CONTENT AREA -->
+    <div class="flex-1 flex flex-col min-w-0">
+
+      <!-- TOP HEADER BAR -->
+      <header class="bg-white/95 backdrop-blur-md border-b border-[#E5DCDA] sticky top-0 z-20 px-4 sm:px-7 py-3.5 flex items-center justify-between gap-3">
+        <div class="flex items-center gap-3 min-w-0">
+          <div>
+            <h1 id="topbar-title" class="text-base sm:text-xl font-extrabold tracking-tight text-[#2B2625] truncate">Overview</h1>
+            <p class="text-[11px] text-[#7A7371] hidden sm:block">
+              Enterprise Inventory Management Engine &bull; Currency: INR (&#8377;)
+            </p>
+          </div>
+          <span id="mode-indicator-pill" class="hidden md:inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-semibold bg-[#F4EFEA] text-[#2B2625] border border-[#E5DCDA]">
+            <span class="w-2 h-2 rounded-full bg-[#22A06B]"></span>
+            <span id="mode-indicator-text">INR (&#8377;)</span>
+          </span>
+        </div>
+
+        <div class="flex items-center gap-2.5 shrink-0">
+          <button id="btn-sync-backend" title="Sync data with Spring Boot backend"
+            class="btn-taupe p-2.5 rounded-xl text-[#2B2625]">
+            <i data-lucide="refresh-cw" class="w-4 h-4"></i>
+          </button>
+
+          <button onclick="navigateTo('messages')" title="Inbox"
+            class="relative btn-taupe p-2.5 rounded-xl text-[#2B2625]">
+            <i data-lucide="bell" class="w-4 h-4"></i>
+            <span class="w-2 h-2 rounded-full bg-[#E35B5B] absolute top-2 right-2"></span>
+          </button>
+
+          <button id="topbar-signin-btn" onclick="openAuthModal(null, 'signin')"
+            class="btn-charcoal px-4 py-2 text-xs flex items-center gap-1.5">
+            <i data-lucide="log-in" class="w-3.5 h-3.5"></i>
+            <span>Sign In</span>
+          </button>
+
+          <!-- PROFILE MENU (EMPTY PROFILE PICTURE ONLY, NO INITIALS / NO NAME / NO EMAIL) -->
+          <div class="relative">
+            <button id="profile-avatar-btn" aria-label="Profile menu" aria-haspopup="true" aria-expanded="false"
+              class="btn-taupe flex items-center gap-1.5 p-1 pr-2.5 rounded-full">
+              <div id="topbar-avatar-box" class="w-8 h-8 rounded-full bg-[#F4EFEA] border border-[#D8CECB] flex items-center justify-center text-[#2B2625] overflow-hidden">
+                <i data-lucide="user" class="w-4 h-4"></i>
+              </div>
+              <i data-lucide="chevron-down" class="w-3.5 h-3.5 text-[#7A7371]"></i>
+            </button>
+
+            <div id="profile-dropdown" class="hidden origin-top-right absolute right-0 mt-2 w-60 studio-card p-3 shadow-2xl z-40">
+              <div class="flex items-center gap-3 pb-3 border-b border-[#E5DCDA]">
+                <div id="dropdown-avatar-box" class="w-10 h-10 rounded-full bg-[#F4EFEA] border border-[#D8CECB] flex items-center justify-center text-[#2B2625] overflow-hidden shrink-0">
+                  <i data-lucide="user" class="w-5 h-5"></i>
+                </div>
+                <div class="text-xs font-bold text-[#2B2625]">Account</div>
+              </div>
+
+              <div class="py-2 space-y-1 text-xs">
+                <button onclick="openProfileViewModal()" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl hover:bg-[#F4EFEA] text-left transition">
+                  <i data-lucide="user" class="w-4 h-4 text-[#2B2625]"></i>
+                  <span>View Profile</span>
+                </button>
+                <button onclick="runProtectedAction(() => openEditProfileModal(), 'Edit user profile')" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl hover:bg-[#F4EFEA] text-left transition">
+                  <i data-lucide="user-pen" class="w-4 h-4 text-[#2B2625]"></i>
+                  <span>Edit Profile</span>
+                </button>
+                <button onclick="runProtectedAction(() => openChangePasswordModal(), 'Change account password')" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl hover:bg-[#F4EFEA] text-left transition">
+                  <i data-lucide="key-round" class="w-4 h-4 text-[#2B2625]"></i>
+                  <span>Change Password</span>
+                </button>
+                <button onclick="navigateTo('settings'); closeProfileDropdown();" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl hover:bg-[#F4EFEA] text-left transition">
+                  <i data-lucide="sliders" class="w-4 h-4 text-[#7A7371]"></i>
+                  <span>Settings</span>
+                </button>
+              </div>
+
+              <div id="dropdown-auth-footer" class="pt-2 border-t border-[#E5DCDA]">
+                <button onclick="closeProfileDropdown(); openAuthModal(null, 'signin');" class="w-full btn-charcoal py-2 px-3 text-xs flex items-center justify-center gap-1.5">
+                  <i data-lucide="log-in" class="w-3.5 h-3.5"></i> Sign In
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <!-- MAIN BODY -->
+      <main class="flex-1 p-4 sm:p-6 max-w-[1600px] w-full mx-auto space-y-5">
+
+        <!-- TOP INTERCHANGED SEARCH & ACTION TOOLBAR -->
+        <section class="studio-card p-4 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+          <div class="relative flex-1 max-w-xl">
+            <i data-lucide="search" class="w-4 h-4 text-[#7A7371] absolute left-3.5 top-2.5"></i>
+            <input id="global-sku-search" type="text" placeholder="Search No ID, Product, SKU, or Warehouse Location..."
+              class="input-field w-full pl-10 pr-4 py-2 rounded-xl text-xs" />
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2">
+            <button onclick="runGlobalSearch()" class="btn-taupe px-3.5 py-2 text-xs flex items-center gap-1.5">
+              <i data-lucide="search" class="w-3.5 h-3.5"></i> Search
+            </button>
+            <button onclick="navigateTo('inventory')" class="btn-taupe px-3.5 py-2 text-xs flex items-center gap-1.5">
+              <i data-lucide="package" class="w-3.5 h-3.5"></i> Catalog (<span id="live-match-count">0</span>)
+            </button>
+            <button onclick="runProtectedAction(() => { navigateTo('purchase-orders'); openPOModal(); }, 'Create a purchase order')" class="btn-taupe px-3.5 py-2 text-xs flex items-center gap-1.5">
+              <i data-lucide="file-plus-2" class="w-3.5 h-3.5"></i> New Order
+            </button>
+            <button onclick="runProtectedAction(() => openProductModal(), 'Add a new product')" class="btn-charcoal px-4 py-2 text-xs flex items-center gap-1.5">
+              <span>Add Item</span>
+              <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+            </button>
+          </div>
+        </section>
+
+        <!-- 1. OVERVIEW DASHBOARD (REDESIGNED TO MATCH IMAGE FLOW & GRAPHS) -->
+        <section id="view-overview" class="view-panel space-y-5">
+
+          <!-- TOP 4 KPI CARDS WITH INLINE SPARKLINES & DONUT RINGS (EXACT IMAGE STYLE) -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+            <!-- Total Sales (Green Sparkline) -->
+            <div class="studio-card p-4 flex items-center justify-between gap-3">
+              <div>
+                <div class="text-xs font-semibold text-[#7A7371]">Total Sales</div>
+                <div id="kpi-total-sales" class="text-xl font-extrabold mt-1 mono text-[#2B2625]">&#8377;0.00</div>
+                <div class="text-[11px] font-semibold text-[#22A06B] mt-1">&uarr; 1.5% vs last Month</div>
+              </div>
+              <div class="w-24 h-14 shrink-0">
+                <canvas id="spark-sales"></canvas>
+              </div>
+            </div>
+
+            <!-- Total Order (Coral Red Sparkline) -->
+            <div class="studio-card p-4 flex items-center justify-between gap-3">
+              <div>
+                <div class="text-xs font-semibold text-[#7A7371]">Total Order</div>
+                <div id="kpi-total-orders" class="text-xl font-extrabold mt-1 mono text-[#2B2625]">0</div>
+                <div class="text-[11px] font-semibold text-[#E35B5B] mt-1">&darr; 0.7% vs last Month</div>
+              </div>
+              <div class="w-24 h-14 shrink-0">
+                <canvas id="spark-orders"></canvas>
+              </div>
+            </div>
+
+            <!-- Total Customer (Ring Chart) -->
+            <div class="studio-card p-4 flex items-center justify-between gap-3">
+              <div>
+                <div class="text-xs font-semibold text-[#7A7371]">Total Customer</div>
+                <div id="kpi-total-customers" class="text-xl font-extrabold mt-1 mono text-[#2B2625]">0</div>
+                <div class="text-[11px] font-semibold text-[#22A06B] mt-1">&uarr; new &amp; loyal</div>
+              </div>
+              <div class="w-16 h-16 shrink-0">
+                <canvas id="chart-customer-mix"></canvas>
+              </div>
+            </div>
+
+            <!-- Order Report (Channel Ring Chart) -->
+            <div class="studio-card p-4 flex items-center justify-between gap-3">
+              <div>
+                <div class="text-xs font-semibold text-[#7A7371]">Order Report</div>
+                <div id="kpi-order-report" class="text-xl font-extrabold mt-1 mono text-[#2B2625]">&#8377;0.00</div>
+                <div class="text-[11px] text-[#7A7371] mt-1">E-comm &bull; Web &bull; Store</div>
+              </div>
+              <div class="w-16 h-16 shrink-0">
+                <canvas id="chart-order-channels"></canvas>
+              </div>
+            </div>
+          </div>
+
+          <!-- MIDDLE FLOW GRAPH (LAST YEAR VS RUNNING YEAR) + STOCK HEALTH RING -->
+          <div class="grid grid-cols-1 xl:grid-cols-12 gap-5">
+            <div class="studio-card p-5 xl:col-span-8 space-y-3">
+              <div class="flex flex-wrap items-center justify-between gap-2 border-b border-[#E5DCDA] pb-3">
+                <div>
+                  <h2 class="text-sm font-bold text-[#2B2625]">Sales &amp; Inventory Flow (Last Year vs Running Year)</h2>
+                  <p class="text-[11px] text-[#7A7371]">Monthly valuation wave in Indian Rupees (&#8377;)</p>
+                </div>
+                <div class="flex items-center gap-4 text-[11px] font-semibold">
+                  <span class="flex items-center gap-1.5 text-[#7A7371]"><span class="w-2.5 h-2.5 rounded-full bg-[#E35B5B]"></span>Last Year</span>
+                  <span class="flex items-center gap-1.5 text-[#2B2625]"><span class="w-2.5 h-2.5 rounded-full bg-[#3B66F5]"></span>Running Year</span>
+                </div>
+              </div>
+              <div class="h-64"><canvas id="chart-sales-comparison"></canvas></div>
+            </div>
+
+            <div class="studio-card p-5 xl:col-span-4 space-y-3">
+              <div class="flex items-center justify-between border-b border-[#E5DCDA] pb-3">
+                <div>
+                  <h2 class="text-sm font-bold text-[#2B2625]">Stock Health</h2>
+                  <p class="text-[11px] text-[#7A7371]">Ready Stock, Low Stock &amp; Out of Stock</p>
+                </div>
+                <span id="stock-health-summary" class="text-[11px] mono font-bold text-[#2B2625]">0 SKUs</span>
+              </div>
+              <div class="h-52 flex items-center justify-center">
+                <canvas id="chart-stock-health"></canvas>
+              </div>
+              <div class="grid grid-cols-3 gap-2 text-center text-[11px] pt-1">
+                <div class="p-2 rounded-xl bg-[#F4EFEA]">
+                  <div class="text-[#7A7371]">Products</div>
+                  <div id="kpi-total-products" class="font-bold mono text-[#2B2625]">0</div>
+                </div>
+                <div class="p-2 rounded-xl bg-[#F4EFEA]">
+                  <div class="text-[#7A7371]">Low Stock</div>
+                  <div id="kpi-low-stock" class="font-bold mono text-[#E35B5B]">0</div>
+                </div>
+                <div class="p-2 rounded-xl bg-[#F4EFEA]">
+                  <div class="text-[#7A7371]">Suppliers</div>
+                  <div id="kpi-active-suppliers" class="font-bold mono text-[#22A06B]">0</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- BOTTOM INTERCHANGED: RECENT CATALOG ITEMS + INVENTORY ACTIVITY + INBOX PREVIEW -->
+          <div class="grid grid-cols-1 xl:grid-cols-12 gap-5">
+            <div class="studio-card p-5 xl:col-span-5 space-y-3">
+              <div class="flex items-center justify-between border-b border-[#E5DCDA] pb-3">
+                <div>
+                  <h2 class="text-sm font-bold text-[#2B2625]">Top Selling &amp; Recent Products</h2>
+                  <p class="text-[11px] text-[#7A7371]">Click any product to inspect in Preview Panel</p>
+                </div>
+                <button onclick="navigateTo('inventory')" class="btn-charcoal px-3 py-1.5 text-[11px]">Open Catalog</button>
+              </div>
+              <div id="overview-recent-list" class="space-y-2.5 max-h-64 overflow-y-auto text-xs"></div>
+            </div>
+
+            <div class="studio-card p-5 xl:col-span-4 space-y-3">
+              <div class="flex items-center justify-between border-b border-[#E5DCDA] pb-3">
+                <div>
+                  <h2 class="text-sm font-bold text-[#2B2625]">Inventory Activity</h2>
+                  <p class="text-[11px] text-[#7A7371]">Live stock &amp; purchase order log</p>
+                </div>
+                <button onclick="navigateTo('audit-logs')" class="text-xs font-bold text-[#2B2625] hover:underline">Audit Trail</button>
+              </div>
+              <div id="overview-activity-list" class="space-y-2.5 max-h-64 overflow-y-auto text-xs"></div>
+            </div>
+
+            <!-- CHARCOAL INBOX MINI PANEL (MATCHING RIGHT DARK INBOX IN IMAGE) -->
+            <div class="charcoal-panel p-5 xl:col-span-3 space-y-3">
+              <div class="flex items-center justify-between border-b border-white/15 pb-3">
+                <h2 class="text-sm font-bold text-white">Inbox</h2>
+                <button onclick="navigateTo('messages')" class="text-[11px] text-[#B8B0AE] hover:text-white underline">View All</button>
+              </div>
+              <div id="overview-inbox-mini" class="space-y-2.5 max-h-64 overflow-y-auto text-xs"></div>
+            </div>
+          </div>
+
+        </section>
+
+        <!-- 2. INVENTORY CATALOG + CHARCOAL PREVIEW PRODUCT CARD (EXACT IMAGE LAYOUT) -->
+        <section id="view-inventory" class="view-panel hidden space-y-5">
+          <div class="studio-card p-4 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+            <div class="flex flex-wrap items-center gap-2.5 flex-1">
+              <div class="relative flex-1 min-w-[200px] max-w-xs">
+                <i data-lucide="search" class="w-4 h-4 text-[#7A7371] absolute left-3 top-2.5"></i>
+                <input id="inv-search" type="text" placeholder="Search..."
+                  class="input-field w-full pl-9 pr-3 py-2 rounded-xl text-xs" />
+              </div>
+
+              <select id="inv-sort-preset" onchange="applySortPreset(this.value)" class="btn-charcoal px-3 py-2 text-xs">
+                <option value="quantity-desc">Best Seller</option>
+                <option value="id-asc">Sort: No ID</option>
+                <option value="price-desc">Price: High to Low (&#8377;)</option>
+                <option value="price-asc">Price: Low to High (&#8377;)</option>
+                <option value="name-asc">Product (A-Z)</option>
+              </select>
+
+              <select id="inv-category" class="btn-charcoal px-3 py-2 text-xs">
+                <option value="ALL">Filter: Category</option>
+              </select>
+
+              <select id="inv-location" class="btn-taupe px-3 py-2 text-xs">
+                <option value="ALL">Filter: Location</option>
+                <option value="Warehouse 1">Warehouse 1</option>
+                <option value="Warehouse 2">Warehouse 2</option>
+                <option value="Bay-01">Bay-01</option>
+              </select>
+
+              <select id="inv-status" class="btn-taupe px-3 py-2 text-xs">
+                <option value="ALL">Status: All</option>
+                <option value="IN_STOCK">Ready Stock</option>
+                <option value="LOW_STOCK">Low Stock</option>
+                <option value="OUT_OF_STOCK">Out of Stock</option>
+              </select>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2">
+              <button onclick="runProtectedAction(() => openProductModal(), 'Add a new product')" class="btn-charcoal px-4 py-2 text-xs flex items-center gap-1.5">
+                <span>Add Item</span>
+                <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+              </button>
+
+              <div class="inline-flex rounded-xl p-1 bg-[#F4EFEA] border border-[#E5DCDA]">
+                <button id="btn-view-list" onclick="setInventoryLayout('list')" title="List View"
+                  class="px-2.5 py-1 rounded-lg text-xs bg-[#2B2625] text-white transition">
+                  <i data-lucide="list" class="w-3.5 h-3.5"></i>
+                </button>
+                <button id="btn-view-grid" onclick="setInventoryLayout('grid')" title="Grid View"
+                  class="px-2.5 py-1 rounded-lg text-xs text-[#7A7371] hover:text-[#2B2625] transition">
+                  <i data-lucide="layout-grid" class="w-3.5 h-3.5"></i>
+                </button>
+              </div>
+
+              <button onclick="exportProductsToCSV()" class="btn-taupe px-3 py-2 text-xs flex items-center gap-1.5">
+                <i data-lucide="download" class="w-3.5 h-3.5"></i> CSV
+              </button>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 xl:grid-cols-12 gap-5 items-start">
+            <!-- WHITE PRODUCT TABLE -->
+            <div class="xl:col-span-8 studio-card overflow-hidden">
+              <div id="inv-table-wrapper" class="overflow-x-auto">
+                <table class="w-full text-left border-collapse text-xs">
+                  <thead>
+                    <tr class="border-b border-[#E5DCDA] text-[#7A7371] font-bold text-[11px] bg-[#FAF7F6]">
+                      <th class="py-3.5 px-3 cursor-pointer select-none" onclick="setProductSort('id')">No ID &#8597;</th>
+                      <th class="py-3.5 px-3 cursor-pointer select-none" onclick="setProductSort('name')">Product &#8597;</th>
+                      <th class="py-3.5 px-3">SKU</th>
+                      <th class="py-3.5 px-3">Location</th>
+                      <th class="py-3.5 px-3 cursor-pointer select-none text-right" onclick="setProductSort('price')">Price &#8597;</th>
+                      <th class="py-3.5 px-3 cursor-pointer select-none text-center" onclick="setProductSort('quantity')">Stock &#8597;</th>
+                      <th class="py-3.5 px-3 text-right">Action</th>
+                    </tr>
+                  </thead>
+                  <tbody id="inv-tbody" class="divide-y divide-[#E5DCDA]"></tbody>
+                </table>
+              </div>
+
+              <div id="inv-grid-wrapper" class="hidden p-4 grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs"></div>
+
+              <div class="px-4 py-3 border-t border-[#E5DCDA] flex flex-wrap items-center justify-between gap-2 text-xs text-[#7A7371] bg-[#FAF7F6]">
+                <span id="inv-page-summary">Showing 0 of 0</span>
+                <div class="flex items-center gap-2">
+                  <button id="inv-prev-btn" class="btn-taupe px-3 py-1.5 disabled:opacity-40">Prev</button>
+                  <span id="inv-page-label" class="mono font-bold text-[#2B2625]">Page 1</span>
+                  <button id="inv-next-btn" class="btn-taupe px-3 py-1.5 disabled:opacity-40">Next</button>
+                </div>
+              </div>
+            </div>
+
+            <!-- CHARCOAL PREVIEW PRODUCT CARD (EXACTLY MATCHING IMAGE) -->
+            <aside class="xl:col-span-4 charcoal-panel p-5 space-y-4 sticky top-24">
+              <div class="flex items-center justify-between border-b border-white/15 pb-3">
+                <h3 class="text-sm font-bold text-white">Preview Product</h3>
+                <span id="preview-sku-badge" class="px-2.5 py-0.5 rounded-full text-[10px] mono bg-white/10 text-white">101</span>
+              </div>
+
+              <div class="space-y-4 text-xs">
+                <div class="h-44 rounded-2xl bg-white flex flex-col items-center justify-center p-4 shadow-inner">
+                  <div class="w-16 h-16 rounded-2xl bg-[#F4EFEA] border border-[#E5DCDA] flex items-center justify-center text-[#2B2625]">
+                    <i data-lucide="package" class="w-8 h-8"></i>
+                  </div>
+                  <span id="preview-category-tag" class="mt-2.5 px-3 py-0.5 rounded-full text-[11px] font-semibold bg-[#F4EFEA] text-[#2B2625]">Automation</span>
+                </div>
+
+                <div>
+                  <div id="preview-title" class="text-base font-bold text-white">Select a product row</div>
+                  <div id="preview-subtitle" class="text-[11px] text-[#B8B0AE] mt-0.5">Supplier</div>
+                </div>
+
+                <div class="space-y-2 rounded-xl p-3.5 bg-white/5 border border-white/10">
+                  <div class="flex justify-between">
+                    <span class="text-[#B8B0AE]">Stock :</span>
+                    <span id="preview-stock-loc" class="mono font-semibold text-white">0 - Warehouse 1</span>
+                  </div>
+                  <div class="flex justify-between">
+                    <span class="text-[#B8B0AE]">Price :</span>
+                    <span id="preview-price" class="mono font-bold text-white">&#8377;0.00</span>
+                  </div>
+                  <div class="flex justify-between">
+                    <span class="text-[#B8B0AE]">Valuation :</span>
+                    <span id="preview-valuation" class="mono font-semibold text-[#B8B0AE]">&#8377;0.00</span>
+                  </div>
+                  <div class="flex justify-between items-center">
+                    <span class="text-[#B8B0AE]">Status :</span>
+                    <span id="preview-status-pill" class="font-bold text-[#22A06B]">Ready Stock</span>
+                  </div>
+                </div>
+
+                <div id="preview-actions" class="grid grid-cols-2 gap-2.5"></div>
+              </div>
+            </aside>
+          </div>
+        </section>
+
+        <!-- 3. SEARCH VIEW -->
+        <section id="view-search" class="view-panel hidden space-y-5">
+          <div class="studio-card p-5 space-y-4">
+            <div class="flex flex-col sm:flex-row gap-3">
+              <div class="relative flex-1">
+                <i data-lucide="search" class="w-4 h-4 text-[#7A7371] absolute left-3.5 top-3"></i>
+                <input id="dedicated-search-input" type="text" placeholder="Search by SKU ID, product name, category, location, or supplier..."
+                  class="input-field w-full pl-10 pr-4 py-2.5 rounded-xl text-xs sm:text-sm" />
+              </div>
+              <button onclick="runGlobalSearch()" class="btn-charcoal px-5 py-2.5 text-xs flex items-center justify-center gap-1.5">
+                <i data-lucide="search" class="w-3.5 h-3.5"></i> Search Inventory
+              </button>
+            </div>
+            <div id="search-results-container" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3 text-xs"></div>
+          </div>
+        </section>
+
+        <!-- 4. CATEGORIES VIEW -->
+        <section id="view-categories" class="view-panel hidden space-y-5">
+          <div id="categories-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 text-xs"></div>
+        </section>
+
+        <!-- 5. PURCHASE ORDERS -->
+        <section id="view-purchase-orders" class="view-panel hidden space-y-5">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div class="flex flex-wrap items-center gap-2">
+              <button data-po-tab="ALL" class="po-tab px-4 py-1.5 rounded-xl text-xs font-semibold btn-charcoal">All Orders</button>
+              <button data-po-tab="PENDING" class="po-tab px-4 py-1.5 rounded-xl text-xs btn-taupe">Pending</button>
+              <button data-po-tab="RECEIVED" class="po-tab px-4 py-1.5 rounded-xl text-xs btn-taupe">Received</button>
+              <button data-po-tab="CANCELLED" class="po-tab px-4 py-1.5 rounded-xl text-xs btn-taupe">Cancelled</button>
+            </div>
+            <button onclick="runProtectedAction(() => openPOModal(), 'Create a purchase order')" class="btn-charcoal px-4 py-2 text-xs flex items-center gap-1.5">
+              <i data-lucide="plus" class="w-3.5 h-3.5"></i> Create Purchase Order
+            </button>
+          </div>
+
+          <div class="studio-card overflow-hidden">
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse text-xs">
+                <thead>
+                  <tr class="border-b border-[#E5DCDA] text-[#7A7371] font-bold text-[11px] bg-[#FAF7F6]">
+                    <th class="py-3.5 px-4">Order ID</th>
+                    <th class="py-3.5 px-4">Supplier</th>
+                    <th class="py-3.5 px-4">Product</th>
+                    <th class="py-3.5 px-4 text-right">Quantity</th>
+                    <th class="py-3.5 px-4 text-right">Total Cost (&#8377;)</th>
+                    <th class="py-3.5 px-4">Status</th>
+                    <th class="py-3.5 px-4 text-right">Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="po-tbody" class="divide-y divide-[#E5DCDA]"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- 6. SUPPLIERS -->
+        <section id="view-suppliers" class="view-panel hidden space-y-5">
+          <div class="studio-card p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div class="relative flex-1 max-w-sm">
+              <i data-lucide="search" class="w-4 h-4 text-[#7A7371] absolute left-3 top-2.5"></i>
+              <input id="sup-search" type="text" placeholder="Search suppliers..."
+                class="input-field w-full pl-9 pr-3 py-2 rounded-xl text-xs" />
+            </div>
+            <button onclick="runProtectedAction(() => openSupplierModal(), 'Add supplier')" class="btn-charcoal px-4 py-2 text-xs flex items-center gap-1.5">
+              <i data-lucide="plus" class="w-3.5 h-3.5"></i> Add Supplier
+            </button>
+          </div>
+
+          <div class="studio-card overflow-hidden">
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse text-xs">
+                <thead>
+                  <tr class="border-b border-[#E5DCDA] text-[#7A7371] font-bold text-[11px] bg-[#FAF7F6]">
+                    <th class="py-3.5 px-4">Company</th>
+                    <th class="py-3.5 px-4">Contact</th>
+                    <th class="py-3.5 px-4">Email &amp; Phone</th>
+                    <th class="py-3.5 px-4 text-center">Lead Time</th>
+                    <th class="py-3.5 px-4 text-center">Linked SKUs</th>
+                    <th class="py-3.5 px-4 text-right">Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="sup-tbody" class="divide-y divide-[#E5DCDA]"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- 7. CUSTOMERS -->
+        <section id="view-customers" class="view-panel hidden space-y-5">
+          <div class="studio-card p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div class="relative flex-1 max-w-sm">
+              <i data-lucide="search" class="w-4 h-4 text-[#7A7371] absolute left-3 top-2.5"></i>
+              <input id="cust-search" type="text" placeholder="Search customers..."
+                class="input-field w-full pl-9 pr-3 py-2 rounded-xl text-xs" />
+            </div>
+            <button onclick="runProtectedAction(() => openCustomerModal(), 'Add customer')" class="btn-charcoal px-4 py-2 text-xs flex items-center gap-1.5">
+              <i data-lucide="plus" class="w-3.5 h-3.5"></i> Add Customer
+            </button>
+          </div>
+
+          <div class="studio-card overflow-hidden">
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse text-xs">
+                <thead>
+                  <tr class="border-b border-[#E5DCDA] text-[#7A7371] font-bold text-[11px] bg-[#FAF7F6]">
+                    <th class="py-3.5 px-4">Customer Name</th>
+                    <th class="py-3.5 px-4">Email</th>
+                    <th class="py-3.5 px-4">Phone</th>
+                    <th class="py-3.5 px-4">Location / Address</th>
+                    <th class="py-3.5 px-4 text-right">Orders</th>
+                    <th class="py-3.5 px-4 text-right">Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="cust-tbody" class="divide-y divide-[#E5DCDA]"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- 8. REPORTS -->
+        <section id="view-reports" class="view-panel hidden space-y-5">
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <div class="studio-card p-5">
+              <h3 class="text-sm font-bold text-[#2B2625]">Stock Valuation by Category (&#8377;)</h3>
+              <p class="text-xs text-[#7A7371] mb-4">Inventory value in Indian Rupees grouped by product category</p>
+              <div class="h-64"><canvas id="chart-val-category"></canvas></div>
+            </div>
+
+            <div class="studio-card p-5">
+              <h3 class="text-sm font-bold text-[#2B2625]">Purchase Order Status</h3>
+              <p class="text-xs text-[#7A7371] mb-4">Pending, Received, and Cancelled order counts</p>
+              <div class="h-64"><canvas id="chart-po-status"></canvas></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 9. INBOX -->
+        <section id="view-messages" class="view-panel hidden space-y-5">
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+            <div class="lg:col-span-5 charcoal-panel p-5 space-y-3">
+              <div class="flex items-center justify-between border-b border-white/15 pb-3">
+                <h3 class="text-sm font-bold text-white">Inbox</h3>
+                <span class="text-[11px] text-[#B8B0AE] mono">Warehouse Feed</span>
+              </div>
+              <div class="relative">
+                <i data-lucide="search" class="w-3.5 h-3.5 text-[#B8B0AE] absolute left-3 top-2.5"></i>
+                <input id="inbox-search" type="text" placeholder="Search inbox..."
+                  class="w-full pl-9 pr-3 py-2 rounded-xl text-xs bg-white/10 text-white placeholder-[#B8B0AE] border border-white/15 focus:outline-none" />
+              </div>
+              <div id="inbox-thread-list" class="space-y-2 max-h-80 overflow-y-auto text-xs"></div>
+            </div>
+
+            <div class="lg:col-span-7 studio-card p-5 flex flex-col justify-between space-y-4">
+              <div>
+                <div class="border-b border-[#E5DCDA] pb-3 flex items-center justify-between">
+                  <div>
+                    <h3 id="inbox-active-title" class="text-sm font-bold text-[#2B2625]">Warehouse Dispatch Feed</h3>
+                    <p id="inbox-active-meta" class="text-[11px] text-[#7A7371]">Real-time warehouse &amp; order notes</p>
+                  </div>
+                  <span class="px-2.5 py-0.5 rounded-full text-[10px] mono bg-[#F4EFEA] text-[#22A06B] font-bold">ACTIVE</span>
+                </div>
+                <div id="inbox-active-body" class="py-4 text-xs text-[#2B2625] leading-relaxed">
+                  Select a message from the inbox to inspect warehouse dispatch updates or post a quick note.
+                </div>
+              </div>
+
+              <form id="inbox-reply-form" class="flex gap-2 pt-3 border-t border-[#E5DCDA]">
+                <input id="inbox-reply-input" type="text" placeholder="Write a warehouse or purchase note..."
+                  class="input-field flex-1 px-3.5 py-2 rounded-xl text-xs" />
+                <button type="submit" class="btn-charcoal px-4 py-2 text-xs">Send</button>
+              </form>
+            </div>
+          </div>
+        </section>
+
+        <!-- 10. AUDIT LOGS -->
+        <section id="view-audit-logs" class="view-panel hidden space-y-5">
+          <div class="studio-card overflow-hidden">
+            <div class="px-5 py-4 border-b border-[#E5DCDA] flex items-center justify-between">
+              <div>
+                <h2 class="text-sm font-bold text-[#2B2625]">Stock &amp; Entity Audit Trail</h2>
+                <p class="text-xs text-[#7A7371]">Tracks product mutations, stock deltas, purchase orders, suppliers, and customers.</p>
+              </div>
+              <button onclick="syncAllData()" class="btn-taupe px-4 py-1.5 text-xs">Refresh</button>
+            </div>
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse text-xs">
+                <thead>
+                  <tr class="border-b border-[#E5DCDA] text-[#7A7371] font-bold text-[11px] bg-[#FAF7F6]">
+                    <th class="py-3.5 px-4">Timestamp</th>
+                    <th class="py-3.5 px-4">Operator</th>
+                    <th class="py-3.5 px-4">Action</th>
+                    <th class="py-3.5 px-4">SKU</th>
+                    <th class="py-3.5 px-4 text-right">Change</th>
+                    <th class="py-3.5 px-4 text-right">Previous</th>
+                    <th class="py-3.5 px-4 text-right">New Balance</th>
+                  </tr>
+                </thead>
+                <tbody id="audit-tbody" class="divide-y divide-[#E5DCDA]"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- 11. SETTINGS -->
+        <section id="view-settings" class="view-panel hidden max-w-3xl space-y-6">
+          <form id="settings-form" class="studio-card p-6 space-y-5">
+            <div>
+              <h2 class="text-base font-bold text-[#2B2625]">Preferences &amp; Engine Options</h2>
+              <p class="text-xs text-[#7A7371]">Display preferences save locally; account settings sync when signed in.</p>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
+              <div>
+                <label class="block font-semibold mb-1.5">Theme Mode</label>
+                <select id="pref-theme" class="input-field w-full px-3.5 py-2.5 rounded-xl">
+                  <option value="studio">Creamy Taupe &amp; Charcoal (Default)</option>
+                  <option value="warm">Warm Ivory High Contrast</option>
+                </select>
+              </div>
+
+              <div>
+                <label class="block font-semibold mb-1.5">Table Row Density</label>
+                <select id="pref-density" class="input-field w-full px-3.5 py-2.5 rounded-xl">
+                  <option value="comfortable">Comfortable</option>
+                  <option value="compact">Compact</option>
+                </select>
+              </div>
+
+              <div>
+                <label class="block font-semibold mb-1.5">Default View</label>
+                <select id="pref-default-route" class="input-field w-full px-3.5 py-2.5 rounded-xl">
+                  <option value="overview">Overview</option>
+                  <option value="inventory">Inventory</option>
+                  <option value="purchase-orders">Purchase Orders</option>
+                </select>
+              </div>
+
+              <div class="flex items-center justify-between p-3.5 rounded-xl border border-[#E5DCDA] bg-[#FAF7F6]">
+                <div>
+                  <div class="font-semibold">Low-Stock Notifications</div>
+                  <div class="text-[11px] text-[#7A7371]">Alert when stock &le; minStock</div>
+                </div>
+                <input id="pref-alerts" type="checkbox" checked class="w-4 h-4 accent-[#2B2625]" />
+              </div>
+            </div>
+
+            <div class="flex justify-end">
+              <button type="submit" class="btn-charcoal px-5 py-2.5 text-xs">Save Preferences</button>
+            </div>
+          </form>
+
+          <div class="studio-card p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div>
+              <h3 class="text-sm font-bold text-[#2B2625]">Reset Catalog Data</h3>
+              <p class="text-xs text-[#7A7371] mt-0.5">Calls <code class="mono">POST /api/admin/reset</code> when available, or resets catalog sandbox data.</p>
+            </div>
+            <button type="button" onclick="confirmResetDemo()" class="btn-taupe px-4 py-2 text-xs shrink-0">
+              Reset Catalog Data
+            </button>
+          </div>
+        </section>
+
+      </main>
+    </div>
+  </div>
+
+  <!-- CREAMY & WARM GRAY USER LOGIN MODAL (EXACT STYLE FROM UPLOADED IMAGE) -->
+  <div id="modal-login" class="modal-backdrop hidden fixed inset-0 z-50 bg-[#2B2625]/55 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="creamy-auth-card w-full max-w-md p-6 space-y-4">
+      <div class="flex items-center justify-between border-b border-[#D8CECB] pb-3">
+        <div>
+          <h3 id="auth-modal-title" class="text-base font-extrabold tracking-wide uppercase text-[#2B2625]">USER LOGIN</h3>
+          <p id="login-context-hint" class="text-[11px] text-[#7A7371] mt-0.5">Authenticate to execute protected actions.</p>
+        </div>
+        <button onclick="closeModal('modal-login')" class="text-[#7A7371] hover:text-[#2B2625] transition"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+
+      <div class="grid grid-cols-2 gap-1.5 p-1 rounded-xl bg-[#E5DCDA] text-xs">
+        <button type="button" id="tab-signin" onclick="switchAuthTab('signin')"
+          class="py-1.5 rounded-lg font-bold bg-[#2B2625] text-white shadow transition">Sign In</button>
+        <button type="button" id="tab-signup" onclick="switchAuthTab('signup')"
+          class="py-1.5 rounded-lg font-bold text-[#7A7371] hover:text-[#2B2625] transition">Sign Up</button>
+      </div>
+
+      <div id="login-error" class="hidden p-3 rounded-xl bg-[#E35B5B]/10 border border-[#E35B5B]/40 text-[#2B2625] text-xs"></div>
+
+      <!-- SIGN IN FORM -->
+      <form id="login-form" class="space-y-3.5 text-xs" novalidate>
+        <div>
+          <label class="block text-[#7A7371] font-semibold mb-1">Username *</label>
+          <div class="relative">
+            <i data-lucide="user" class="w-4 h-4 text-[#7A7371] absolute left-3.5 top-2.5"></i>
+            <input id="login-user-input" type="text" required autocomplete="off" placeholder="Username"
+              class="creamy-input w-full pl-10 pr-3.5 py-2.5 rounded-xl" />
+          </div>
+        </div>
+        <div>
+          <label class="block text-[#7A7371] font-semibold mb-1">Password *</label>
+          <div class="relative">
+            <i data-lucide="lock" class="w-4 h-4 text-[#7A7371] absolute left-3.5 top-2.5"></i>
+            <input id="login-pass-input" type="password" required autocomplete="new-password" placeholder="Password"
+              class="creamy-input w-full pl-10 pr-10 py-2.5 rounded-xl" />
+            <button type="button" onclick="toggleLoginPassword('login-pass-input')" aria-label="Show or hide password"
+              class="absolute right-3 top-2.5 text-[#7A7371] hover:text-[#2B2625]">
+              <i data-lucide="eye" class="w-4 h-4"></i>
+            </button>
+          </div>
+        </div>
+        <div class="flex items-center justify-between text-[11px] text-[#7A7371]">
+          <label class="inline-flex items-center gap-1.5 cursor-pointer font-medium">
+            <input type="checkbox" class="accent-[#2B2625]" />
+            <span>Remember me</span>
+          </label>
+          <button type="button" onclick="showToast('Contact administrator to reset credentials.', 'info')" class="text-[#2B2625] font-semibold hover:underline">
+            Forgot password?
+          </button>
+        </div>
+        <div class="pt-2 flex justify-end gap-2">
+          <button type="button" onclick="closeModal('modal-login')" class="btn-taupe px-4 py-2">Cancel</button>
+          <button type="submit" id="login-submit-btn" class="btn-charcoal px-6 py-2">Login</button>
+        </div>
+      </form>
+
+      <!-- SIGN UP FORM -->
+      <form id="signup-form" class="hidden space-y-3 text-xs" novalidate>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-[#7A7371] font-semibold mb-1">Username *</label>
+            <input id="reg-username" type="text" required autocomplete="off" placeholder="Username"
+              class="creamy-input w-full px-3 py-2 rounded-xl" />
+          </div>
+          <div>
+            <label class="block text-[#7A7371] font-semibold mb-1">Role *</label>
+            <select id="reg-role" class="creamy-input w-full px-3 py-2 rounded-xl">
+              <option value="ADMIN">ADMIN</option>
+              <option value="MANAGER">MANAGER</option>
+              <option value="USER" selected>USER</option>
+              <option value="VIEWER">VIEWER</option>
+            </select>
+          </div>
+        </div>
+        <div>
+          <label class="block text-[#7A7371] font-semibold mb-1">Full Name *</label>
+          <input id="reg-fullname" type="text" required autocomplete="off" placeholder="Full Name"
+            class="creamy-input w-full px-3 py-2 rounded-xl" />
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-[#7A7371] font-semibold mb-1">Email *</label>
+            <input id="reg-email" type="email" required autocomplete="off" placeholder="Email"
+              class="creamy-input w-full px-3 py-2 rounded-xl" />
+          </div>
+          <div>
+            <label class="block text-[#7A7371] font-semibold mb-1">Phone</label>
+            <input id="reg-phone" type="text" autocomplete="off" placeholder="Phone"
+              class="creamy-input w-full px-3 py-2 rounded-xl" />
+          </div>
+        </div>
+        <div>
+          <label class="block text-[#7A7371] font-semibold mb-1">Password (min 6 chars) *</label>
+          <div class="relative">
+            <input id="reg-password" type="password" minlength="6" required autocomplete="new-password" placeholder="Password"
+              class="creamy-input w-full px-3 py-2 pr-10 rounded-xl" />
+            <button type="button" onclick="toggleLoginPassword('reg-password')" aria-label="Show or hide password"
+              class="absolute right-3 top-2 text-[#7A7371] hover:text-[#2B2625]">
+              <i data-lucide="eye" class="w-4 h-4"></i>
+            </button>
+          </div>
+        </div>
+        <div class="pt-2 flex justify-end gap-2">
+          <button type="button" onclick="closeModal('modal-login')" class="btn-taupe px-4 py-2">Cancel</button>
+          <button type="submit" id="signup-submit-btn" class="btn-charcoal px-5 py-2">Create Account</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- PRODUCT FORM MODAL -->
+  <div id="modal-product" class="modal-backdrop hidden fixed inset-0 z-50 bg-[#2B2625]/55 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="creamy-auth-card w-full max-w-lg p-6 space-y-4">
+      <div class="flex items-center justify-between border-b border-[#D8CECB] pb-3">
+        <h3 id="prod-modal-title" class="text-base font-bold">Add Item</h3>
+        <button onclick="closeModal('modal-product')" class="text-[#7A7371] hover:text-[#2B2625]"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+      <form id="product-form" class="space-y-3 text-xs">
+        <input type="hidden" id="prod-edit-mode" value="create" />
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block font-semibold mb-1">No ID / SKU *</label>
+            <input id="prod-id" type="number" min="1" required class="creamy-input w-full px-3 py-2 rounded-xl mono" />
+          </div>
+          <div>
+            <label class="block font-semibold mb-1">Category *</label>
+            <input id="prod-category" type="text" required placeholder="Category" class="creamy-input w-full px-3 py-2 rounded-xl" />
+          </div>
+        </div>
+        <div>
+          <label class="block font-semibold mb-1">Product Name *</label>
+          <input id="prod-name" type="text" required placeholder="Product Name" class="creamy-input w-full px-3 py-2 rounded-xl" />
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block font-semibold mb-1">Supplier *</label>
+            <input id="prod-supplier" type="text" required placeholder="Supplier" class="creamy-input w-full px-3 py-2 rounded-xl" />
+          </div>
+          <div>
+            <label class="block font-semibold mb-1">Warehouse Location *</label>
+            <input id="prod-location" type="text" value="Warehouse 1" required placeholder="Warehouse 1" class="creamy-input w-full px-3 py-2 rounded-xl" />
+          </div>
+        </div>
+        <div class="grid grid-cols-3 gap-3">
+          <div>
+            <label class="block font-semibold mb-1">Price (&#8377;) *</label>
+            <input id="prod-price" type="number" step="0.01" min="0" required class="creamy-input w-full px-3 py-2 rounded-xl mono" />
+          </div>
+          <div>
+            <label class="block font-semibold mb-1">Quantity *</label>
+            <input id="prod-quantity" type="number" min="0" required class="creamy-input w-full px-3 py-2 rounded-xl mono" />
+          </div>
+          <div>
+            <label class="block font-semibold mb-1">Min Stock *</label>
+            <input id="prod-minStock" type="number" min="0" required class="creamy-input w-full px-3 py-2 rounded-xl mono" />
+          </div>
+        </div>
+        <div class="pt-3 border-t border-[#D8CECB] flex justify-end gap-2">
+          <button type="button" onclick="closeModal('modal-product')" class="btn-taupe px-4 py-2">Cancel</button>
+          <button type="submit" id="prod-save-btn" class="btn-charcoal px-5 py-2">Save Product</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- PRODUCT DETAIL MODAL -->
+  <div id="modal-product-detail" class="modal-backdrop hidden fixed inset-0 z-50 bg-[#2B2625]/55 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="creamy-auth-card w-full max-w-md p-6 space-y-4">
+      <div class="flex items-center justify-between border-b border-[#D8CECB] pb-3">
+        <h3 class="text-base font-bold">Product Details</h3>
+        <button onclick="closeModal('modal-product-detail')" class="text-[#7A7371]"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+      <div id="prod-detail-content" class="space-y-2 text-xs"></div>
+      <div class="pt-2 flex justify-end">
+        <button onclick="closeModal('modal-product-detail')" class="btn-charcoal px-4 py-2 text-xs">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- PURCHASE ORDER MODAL -->
+  <div id="modal-po" class="modal-backdrop hidden fixed inset-0 z-50 bg-[#2B2625]/55 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="creamy-auth-card w-full max-w-md p-6 space-y-4">
+      <div class="flex items-center justify-between border-b border-[#D8CECB] pb-3">
+        <h3 class="text-base font-bold">Create Purchase Order</h3>
+        <button onclick="closeModal('modal-po')" class="text-[#7A7371]"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+      <form id="po-form" class="space-y-3 text-xs">
+        <div>
+          <label class="block font-semibold mb-1">Supplier *</label>
+          <select id="po-supplier" required class="creamy-input w-full px-3 py-2 rounded-xl"></select>
+        </div>
+        <div>
+          <label class="block font-semibold mb-1">Product *</label>
+          <select id="po-product" required class="creamy-input w-full px-3 py-2 rounded-xl"></select>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block font-semibold mb-1">Quantity *</label>
+            <input id="po-qty" type="number" min="1" value="10" required class="creamy-input w-full px-3 py-2 rounded-xl mono" />
+          </div>
+          <div>
+            <label class="block font-semibold mb-1">Estimated Cost (&#8377;)</label>
+            <input id="po-total" type="text" readonly class="creamy-input w-full px-3 py-2 rounded-xl mono font-bold" />
+          </div>
+        </div>
+        <div class="pt-3 border-t border-[#D8CECB] flex justify-end gap-2">
+          <button type="button" onclick="closeModal('modal-po')" class="btn-taupe px-4 py-2">Cancel</button>
+          <button type="submit" class="btn-charcoal px-5 py-2">Create Order</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- SUPPLIER MODAL -->
+  <div id="modal-supplier" class="modal-backdrop hidden fixed inset-0 z-50 bg-[#2B2625]/55 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="creamy-auth-card w-full max-w-md p-6 space-y-4">
+      <div class="flex items-center justify-between border-b border-[#D8CECB] pb-3">
+        <h3 id="sup-modal-title" class="text-base font-bold">Supplier Record</h3>
+        <button onclick="closeModal('modal-supplier')" class="text-[#7A7371]"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+      <form id="sup-form" class="space-y-3 text-xs">
+        <input type="hidden" id="sup-id" />
+        <div>
+          <label class="block font-semibold mb-1">Company Name *</label>
+          <input id="sup-company" type="text" required class="creamy-input w-full px-3 py-2 rounded-xl" />
+        </div>
+        <div>
+          <label class="block font-semibold mb-1">Contact Person *</label>
+          <input id="sup-contact" type="text" required class="creamy-input w-full px-3 py-2 rounded-xl" />
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block font-semibold mb-1">Email *</label>
+            <input id="sup-email" type="email" required class="creamy-input w-full px-3 py-2 rounded-xl" />
+          </div>
+          <div>
+            <label class="block font-semibold mb-1">Phone *</label>
+            <input id="sup-phone" type="text" required class="creamy-input w-full px-3 py-2 rounded-xl" />
+          </div>
+        </div>
+        <div>
+          <label class="block font-semibold mb-1">Lead Time (Days) *</label>
+          <input id="sup-lead" type="number" min="1" value="5" required class="creamy-input w-full px-3 py-2 rounded-xl mono" />
+        </div>
+        <div class="pt-3 border-t border-[#D8CECB] flex justify-end gap-2">
+          <button type="button" onclick="closeModal('modal-supplier')" class="btn-taupe px-4 py-2">Cancel</button>
+          <button type="submit" class="btn-charcoal px-5 py-2">Save Supplier</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- CUSTOMER MODAL -->
+  <div id="modal-customer" class="modal-backdrop hidden fixed inset-0 z-50 bg-[#2B2625]/55 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="creamy-auth-card w-full max-w-md p-6 space-y-4">
+      <div class="flex items-center justify-between border-b border-[#D8CECB] pb-3">
+        <h3 id="cust-modal-title" class="text-base font-bold">Customer Record</h3>
+        <button onclick="closeModal('modal-customer')" class="text-[#7A7371]"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+      <form id="cust-form" class="space-y-3 text-xs">
+        <input type="hidden" id="cust-id" />
+        <div>
+          <label class="block font-semibold mb-1">Customer Name *</label>
+          <input id="cust-name" type="text" required class="creamy-input w-full px-3 py-2 rounded-xl" />
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block font-semibold mb-1">Email *</label>
+            <input id="cust-email" type="email" required class="creamy-input w-full px-3 py-2 rounded-xl" />
+          </div>
+          <div>
+            <label class="block font-semibold mb-1">Phone *</label>
+            <input id="cust-phone" type="text" required class="creamy-input w-full px-3 py-2 rounded-xl" />
+          </div>
+        </div>
+        <div>
+          <label class="block font-semibold mb-1">Location / Address *</label>
+          <input id="cust-address" type="text" required class="creamy-input w-full px-3 py-2 rounded-xl" />
+        </div>
+        <div class="pt-3 border-t border-[#D8CECB] flex justify-end gap-2">
+          <button type="button" onclick="closeModal('modal-customer')" class="btn-taupe px-4 py-2">Cancel</button>
+          <button type="submit" class="btn-charcoal px-5 py-2">Save Customer</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- PROFILE MODAL -->
+  <div id="modal-profile" class="modal-backdrop hidden fixed inset-0 z-50 bg-[#2B2625]/55 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="creamy-auth-card w-full max-w-md p-6 space-y-4">
+      <div class="flex items-center justify-between border-b border-[#D8CECB] pb-3">
+        <h3 id="profile-modal-heading" class="text-base font-bold">Profile</h3>
+        <button onclick="closeModal('modal-profile')" class="text-[#7A7371]"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+      <div id="profile-modal-body" class="space-y-3 text-xs"></div>
+    </div>
+  </div>
+
+  <script>
+    'use strict';
+
+    // Indian Rupee Formatter
+    const inrFormatter = new Intl.NumberFormat('en-IN', {
+      style: 'currency',
+      currency: 'INR',
+      minimumFractionDigits: 2,
+      maximumFractionDigits: 2
+    });
+
+    function formatINR(value) {
+      return inrFormatter.format(Number(value) || 0);
+    }
+
+    const DEMO_SEED = {
+      products: [
+        { id: 101, name: 'Industrial Servo Drive X4', category: 'Automation', location: 'Warehouse 1', quantity: 24, minStock: 8, price: 48500.00, supplier: 'Deccan Drives Pvt Ltd' },
+        { id: 102, name: 'Optical Proximity Sensor M12', category: 'Sensors', location: 'Warehouse 1', quantity: 4, minStock: 10, price: 6450.00, supplier: 'OptiSense India' },
+        { id: 103, name: 'DIN Rail Power Supply 480W', category: 'Power', location: 'Warehouse 2', quantity: 0, minStock: 6, price: 14800.00, supplier: 'VoltCore Systems' },
+        { id: 104, name: 'Gigabit Managed Switch 16P', category: 'Networking', location: 'Bay-01', quantity: 18, minStock: 5, price: 32900.00, supplier: 'NetMesh Hardware' }
+      ],
+      suppliers: [
+        { id: 1, companyName: 'Deccan Drives Pvt Ltd', contactPerson: 'Rohan Kulkarni', email: 'rohan@deccandrives.in', phone: '+91-40-2345-0192', leadTimeDays: 4 },
+        { id: 2, companyName: 'OptiSense India', contactPerson: 'Ananya Nair', email: 'ananya@optisense.in', phone: '+91-80-4112-0144', leadTimeDays: 3 },
+        { id: 3, companyName: 'VoltCore Systems', contactPerson: 'Vikram Rao', email: 'vikram@voltcore.in', phone: '+91-22-6789-0110', leadTimeDays: 5 }
+      ],
+      customers: [
+        { id: 1, name: 'Kestrel Robotics India', email: 'procurement@kestrel.in', phone: '+91-40-4890-0188', address: 'Hyderabad, Telangana', ordersCount: 14 },
+        { id: 2, name: 'Helios Assembly Works', email: 'orders@heliosworks.in', phone: '+91-20-2567-0163', address: 'Pune, Maharashtra', ordersCount: 9 }
+      ],
+      purchaseOrders: [
+        { id: 501, supplierName: 'VoltCore Systems', productId: 103, productName: 'DIN Rail Power Supply 480W', quantity: 15, unitPrice: 14800.00, totalCost: 222000.00, status: 'PENDING' },
+        { id: 502, supplierName: 'Deccan Drives Pvt Ltd', productId: 101, productName: 'Industrial Servo Drive X4', quantity: 10, unitPrice: 48500.00, totalCost: 485000.00, status: 'RECEIVED' }
+      ],
+      auditLogs: [
+        { timestamp: '2026-12-08 09:15:00', user: 'operator', action: 'STOCK_DEDUCT', sku: '102', change: -2, previous: 6, next: 4 },
+        { timestamp: '2026-12-08 08:40:00', user: 'operator', action: 'PO_RECEIVED', sku: '101', change: +10, previous: 14, next: 24 }
+      ],
+      inbox: [
+        { id: 1, sender: 'Warehouse 1 Dispatch', role: 'Logistics Hub', time: '10:32 AM', preview: 'Batch #502 verified and shelved in Rack A.', body: 'All 10 units of Industrial Servo Drive X4 (SKU #101) passed QA inspection and are shelved in Warehouse 1, Rack A.' },
+        { id: 2, sender: 'Procurement Desk', role: 'Purchase Orders', time: '09:17 AM', preview: 'PO #501 awaiting vendor dispatch confirmation.', body: 'VoltCore Systems confirmed dispatch of 15 units of DIN Rail Power Supply 480W (₹2,22,000.00) scheduled for tomorrow morning.' },
+        { id: 3, sender: 'Low-Stock Monitor', role: 'Automated Telemetry', time: 'Yesterday', preview: 'SKU #102 below minimum threshold (4 / 10).', body: 'Optical Proximity Sensor M12 dropped to 4 units in Warehouse 1. Reorder threshold is 10 units.' },
+        { id: 4, sender: 'Channel Fulfillment', role: 'Order Sync', time: 'Yesterday', preview: 'E-commerce & Direct Store stock synced.', body: 'All warehouse inventory balances are synchronized across E-commerce, Direct Website, and Offline Store channels.' }
+      ]
+    };
+
+    const state = {
+      authToken: sessionStorage.getItem('eime_jwt') || null,
+      user: JSON.parse(sessionStorage.getItem('eime_user') || 'null'),
+      pendingAction: null,
+      backendOnline: false,
+      products: [],
+      suppliers: [],
+      customers: [],
+      purchaseOrders: [],
+      auditLogs: [],
+      inbox: structuredClone(DEMO_SEED.inbox),
+      selectedProductId: 101,
+      prefs: {
+        theme: localStorage.getItem('eime_theme') || 'studio',
+        density: localStorage.getItem('eime_density') || 'comfortable',
+        defaultRoute: localStorage.getItem('eime_default_route') || 'overview',
+        alerts: localStorage.getItem('eime_alerts') !== 'false'
+      },
+      ui: {
+        route: 'overview',
+        invLayout: 'list',
+        invSearch: '',
+        invCategory: 'ALL',
+        invLocation: 'ALL',
+        invStatus: 'ALL',
+        invSortKey: 'id',
+        invSortDir: 'asc',
+        invPage: 1,
+        invPageSize: 8,
+        poFilter: 'ALL',
+        supSearch: '',
+        custSearch: '',
+        inboxSearch: ''
+      },
+      charts: {}
+    };
+
+    function isAuthenticated() {
+      return Boolean(state.authToken && state.user);
+    }
+
+    function escapeHtml(val) {
+      if (val === null || val === undefined) return '';
+      return String(val)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function showToast(msg, variant = 'info') {
+      const stack = document.getElementById('toast-stack');
+      const el = document.createElement('div');
+      const dotColor = variant === 'error' ? 'bg-[#E35B5B]' : 'bg-[#22A06B]';
+      el.className = 'pointer-events-auto px-4 py-3 rounded-xl border border-[#D8CECB] bg-[#2B2625] text-white text-xs shadow-2xl flex items-center gap-2.5 view-panel';
+      el.innerHTML = `<span class="w-2 h-2 rounded-full ${dotColor}"></span><span>${escapeHtml(msg)}</span>`;
+      stack.appendChild(el);
+      setTimeout(() => { el.style.opacity = '0'; setTimeout(() => el.remove(), 220); }, 3500);
+    }
+
+    async function apiFetch(url, options = {}) {
+      const headers = { 'Content-Type': 'application/json', ...(options.headers || {}) };
+      if (state.authToken) headers['Authorization'] = `Bearer ${state.authToken}`;
+
+      const res = await fetch(url, { ...options, headers });
+      const ct = res.headers.get('content-type') || '';
+      const payload = ct.includes('application/json') ? await res.json() : await res.text();
+      const isAuthEndpoint = url.startsWith('/api/auth/login') || url.startsWith('/api/auth/register');
+
+      if (res.status === 401 && !isAuthEndpoint) {
+        logoutToPublicMode('Session expired. Please sign in again.');
+        throw new Error('Unauthorized (401)');
+      }
+
+      if (!res.ok) {
+        const message = (typeof payload === 'object' && (payload.message || payload.error)) || `Request failed (${res.status})`;
+        throw new Error(message);
+      }
+      return payload;
+    }
+
+    function runProtectedAction(actionFn, description = 'This action') {
+      if (isAuthenticated()) {
+        actionFn();
+        return;
+      }
+      state.pendingAction = actionFn;
+      document.getElementById('login-context-hint').textContent = `"${description}" requires signing in.`;
+      openAuthModal(actionFn, 'signin');
+    }
+
+    function switchAuthTab(mode = 'signin') {
+      const isSignIn = mode === 'signin';
+      document.getElementById('login-error').classList.add('hidden');
+      document.getElementById('auth-modal-title').textContent = isSignIn ? 'USER LOGIN' : 'CREATE ACCOUNT';
+      document.getElementById('login-form').classList.toggle('hidden', !isSignIn);
+      document.getElementById('signup-form').classList.toggle('hidden', isSignIn);
+      document.getElementById('tab-signin').className = isSignIn
+        ? 'py-1.5 rounded-lg font-bold bg-[#2B2625] text-white shadow transition'
+        : 'py-1.5 rounded-lg font-bold text-[#7A7371] hover:text-[#2B2625] transition';
+      document.getElementById('tab-signup').className = !isSignIn
+        ? 'py-1.5 rounded-lg font-bold bg-[#2B2625] text-white shadow transition'
+        : 'py-1.5 rounded-lg font-bold text-[#7A7371] hover:text-[#2B2625] transition';
+    }
+
+    function openAuthModal(pendingFn, tab = 'signin') {
+      if (pendingFn) state.pendingAction = pendingFn;
+      document.getElementById('login-form').reset();
+      document.getElementById('signup-form').reset();
+      switchAuthTab(tab);
+      document.getElementById('modal-login').classList.remove('hidden');
+    }
+
+    function toggleLoginPassword(inputId = 'login-pass-input') {
+      const inp = document.getElementById(inputId);
+      if (inp) inp.type = inp.type === 'password' ? 'text' : 'password';
+    }
+
+    async function completeAuthSession(data) {
+      if (!data || !data.token || !data.user) {
+        throw new Error('Invalid authentication response from server.');
+      }
+      state.authToken = data.token;
+      state.user = data.user;
+      sessionStorage.setItem('eime_jwt', data.token);
+      sessionStorage.setItem('eime_user', JSON.stringify(data.user));
+      closeModal('modal-login');
+      updateAuthUI();
+      await syncAllData();
+      showToast('Signed in successfully.', 'success');
+
+      if (typeof state.pendingAction === 'function') {
+        const resume = state.pendingAction;
+        state.pendingAction = null;
+        resume();
+      }
+    }
+
+    document.getElementById('login-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const username = document.getElementById('login-user-input').value.trim();
+      const password = document.getElementById('login-pass-input').value;
+      const errEl = document.getElementById('login-error');
+      const btn = document.getElementById('login-submit-btn');
+
+      if (!username || !password) {
+        errEl.textContent = 'Please enter username and password.';
+        errEl.classList.remove('hidden');
+        return;
+      }
+
+      btn.disabled = true;
+      btn.textContent = 'Signing In...';
+      try {
+        const data = await apiFetch('/api/auth/login', {
+          method: 'POST',
+          body: JSON.stringify({ username, password })
+        });
+        await completeAuthSession(data);
+      } catch (err) {
+        errEl.textContent = err.message === 'Failed to fetch'
+          ? 'Cannot reach Spring Boot server.'
+          : err.message;
+        errEl.classList.remove('hidden');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Login';
+      }
+    });
+
+    document.getElementById('signup-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const username = document.getElementById('reg-username').value.trim();
+      const fullName = document.getElementById('reg-fullname').value.trim();
+      const email = document.getElementById('reg-email').value.trim();
+      const phone = document.getElementById('reg-phone').value.trim();
+      const role = document.getElementById('reg-role').value;
+      const password = document.getElementById('reg-password').value;
+      const errEl = document.getElementById('login-error');
+      const btn = document.getElementById('signup-submit-btn');
+
+      if (!username || !fullName || !email || password.length < 6) {
+        errEl.textContent = 'Enter username, full name, email, and a password (min 6 characters).';
+        errEl.classList.remove('hidden');
+        return;
+      }
+
+      btn.disabled = true;
+      btn.textContent = 'Creating Account...';
+      try {
+        const data = await apiFetch('/api/auth/register', {
+          method: 'POST',
+          body: JSON.stringify({ username, fullName, email, phone, role, password })
+        });
+        await completeAuthSession(data);
+      } catch (err) {
+        errEl.textContent = err.message === 'Failed to fetch'
+          ? 'Cannot reach Spring Boot server.'
+          : err.message;
+        errEl.classList.remove('hidden');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Create Account';
+      }
+    });
+
+    function logoutToPublicMode(noticeMsg = 'Signed out.') {
+      state.authToken = null;
+      state.user = null;
+      state.pendingAction = null;
+      sessionStorage.removeItem('eime_jwt');
+      sessionStorage.removeItem('eime_user');
+      updateAuthUI();
+      showToast(noticeMsg, 'info');
+    }
+
+    function updateAuthUI() {
+      const authed = isAuthenticated();
+      const signInBtn = document.getElementById('topbar-signin-btn');
+      const modeText = document.getElementById('mode-indicator-text');
+
+      signInBtn.classList.toggle('hidden', authed);
+      modeText.textContent = authed ? `${state.user.role || 'Active'} • INR (₹)` : 'INR (₹)';
+
+      // Empty profile picture only (no initials, no username, no email)
+      ['topbar-avatar-box', 'dropdown-avatar-box'].forEach(id => {
+        const box = document.getElementById(id);
+        if (authed && state.user && state.user.avatarUrl) {
+          box.innerHTML = `<img src="${escapeHtml(state.user.avatarUrl)}" alt="Profile" class="w-full h-full object-cover" />`;
+        } else {
+          box.innerHTML = `<i data-lucide="user" class="w-4 h-4"></i>`;
+        }
+      });
+
+      const footer = document.getElementById('dropdown-auth-footer');
+      footer.innerHTML = authed
+        ? `<button onclick="closeProfileDropdown(); logoutToPublicMode();" class="w-full py-2 px-3 rounded-xl bg-[#F4EFEA] hover:bg-[#2B2625] text-[#2B2625] hover:text-white border border-[#D8CECB] text-xs font-bold flex items-center justify-center gap-1.5 transition">
+             <i data-lucide="log-out" class="w-3.5 h-3.5"></i> Sign Out
+           </button>`
+        : `<button onclick="closeProfileDropdown(); openAuthModal(null, 'signin');" class="w-full btn-charcoal py-2 px-3 text-xs flex items-center justify-center gap-1.5">
+             <i data-lucide="log-in" class="w-3.5 h-3.5"></i> Sign In
+           </button>`;
+
+      lucide.createIcons();
+    }
+
+    async function syncAllData() {
+      try {
+        const products = await apiFetch('/api/products');
+        state.products = (Array.isArray(products) ? products : []).map((p, idx) => ({
+          location: idx % 2 === 0 ? 'Warehouse 1' : 'Warehouse 2',
+          ...p
+        }));
+        state.backendOnline = true;
+      } catch (_) {
+        state.backendOnline = false;
+        if (state.products.length === 0) state.products = structuredClone(DEMO_SEED.products);
+      }
+
+      const loadOptional = async (endpoint, fallbackKey) => {
+        try {
+          const res = await apiFetch(endpoint);
+          return Array.isArray(res) ? res : structuredClone(DEMO_SEED[fallbackKey]);
+        } catch (_) {
+          return state[fallbackKey].length ? state[fallbackKey] : structuredClone(DEMO_SEED[fallbackKey]);
+        }
+      };
+
+      state.suppliers = await loadOptional('/api/suppliers', 'suppliers');
+      state.customers = await loadOptional('/api/customers', 'customers');
+      state.purchaseOrders = await loadOptional('/api/purchase-orders', 'purchaseOrders');
+      state.auditLogs = await loadOptional('/api/audit', 'auditLogs');
+
+      if (!state.products.some(p => Number(p.id) === Number(state.selectedProductId)) && state.products.length) {
+        state.selectedProductId = state.products[0].id;
+      }
+
+      renderAll();
+    }
+
+    function renderAll() {
+      populateCategoryDropdown();
+      renderOverview();
+      renderInventoryTable();
+      renderPreviewProduct();
+      renderSearchResults();
+      renderCategories();
+      renderPurchaseOrders();
+      renderSuppliers();
+      renderCustomers();
+      renderInbox();
+      renderAuditLogs();
+      lucide.createIcons();
+    }
+
+    function getProductStockState(p) {
+      const q = Number(p.quantity) || 0;
+      const m = Number(p.minStock) || 0;
+      if (q === 0) return 'OUT_OF_STOCK';
+      if (q <= m) return 'LOW_STOCK';
+      return 'IN_STOCK';
+    }
+
+    function renderOverview() {
+      const lowList = state.products.filter(p => getProductStockState(p) === 'LOW_STOCK');
+      const outList = state.products.filter(p => getProductStockState(p) === 'OUT_OF_STOCK');
+      const healthyList = state.products.filter(p => getProductStockState(p) === 'IN_STOCK');
+
+      const catalogValuation = state.products.reduce((sum, p) => sum + (Number(p.price) || 0) * (Number(p.quantity) || 0), 0);
+      const poValuation = state.purchaseOrders.reduce((sum, o) => sum + (Number(o.totalCost) || 0), 0);
+
+      document.getElementById('kpi-total-sales').textContent = formatINR(catalogValuation);
+      document.getElementById('kpi-total-orders').textContent = state.purchaseOrders.length.toLocaleString('en-IN');
+      document.getElementById('kpi-total-customers').textContent = state.customers.length.toLocaleString('en-IN');
+      document.getElementById('kpi-order-report').textContent = formatINR(poValuation || catalogValuation);
+
+      document.getElementById('kpi-total-products').textContent = state.products.length.toLocaleString('en-IN');
+      document.getElementById('kpi-low-stock').textContent = lowList.length.toLocaleString('en-IN');
+      document.getElementById('kpi-active-suppliers').textContent = state.suppliers.length.toLocaleString('en-IN');
+      document.getElementById('stock-health-summary').textContent = `${state.products.length} SKUs`;
+
+      // Inventory Activity
+      document.getElementById('overview-activity-list').innerHTML = state.auditLogs.length
+        ? state.auditLogs.slice(0, 5).map(l => `
+          <div class="p-3 rounded-xl border border-[#E5DCDA] bg-[#FAF7F6] flex items-center justify-between gap-2">
+            <div>
+              <div class="font-bold mono text-[#2B2625]">${escapeHtml(l.action)} &bull; #${escapeHtml(l.sku)}</div>
+              <div class="text-[11px] text-[#7A7371]">${escapeHtml(l.timestamp)}</div>
+            </div>
+            <span class="mono font-bold text-[#22A06B]">${Number(l.change) > 0 ? '+' : ''}${escapeHtml(l.change)}</span>
+          </div>
+        `).join('')
+        : `<div class="text-center py-8 text-[#7A7371]">No inventory activity yet.</div>`;
+
+      // Recent Inventory
+      document.getElementById('overview-recent-list').innerHTML = state.products.length
+        ? state.products.slice(0, 5).map(p => `
+          <div onclick="selectPreviewProduct(${p.id}); navigateTo('inventory');" class="cursor-pointer p-3 rounded-xl border border-[#E5DCDA] hover:border-[#2B2625] bg-[#FAF7F6] flex items-center justify-between gap-2 transition">
+            <div class="min-w-0">
+              <div class="font-bold text-[#2B2625] truncate">${escapeHtml(p.name)}</div>
+              <div class="text-[11px] text-[#7A7371] mono">#${escapeHtml(p.id)} &bull; ${escapeHtml(p.location || 'Warehouse 1')}</div>
+            </div>
+            <div class="text-right shrink-0">
+              <div class="mono font-bold text-[#2B2625]">${formatINR(p.price)}</div>
+              <div class="text-[11px] text-[#7A7371] mono">${Number(p.quantity)} units</div>
+            </div>
+          </div>
+        `).join('')
+        : `<div class="text-center py-8 text-[#7A7371]">No inventory items found.</div>`;
+
+      // Overview Inbox Mini Panel
+      document.getElementById('overview-inbox-mini').innerHTML = state.inbox.slice(0, 4).map(m => `
+        <div onclick="navigateTo('messages'); selectInboxMessage(${m.id});" class="cursor-pointer p-2.5 rounded-xl bg-white/5 hover:bg-white/15 border border-white/10 transition">
+          <div class="flex justify-between items-center">
+            <span class="font-bold text-white truncate">${escapeHtml(m.sender)}</span>
+            <span class="text-[10px] mono text-[#B8B0AE]">${escapeHtml(m.time)}</span>
+          </div>
+          <div class="text-[11px] text-[#B8B0AE] truncate mt-0.5">${escapeHtml(m.preview)}</div>
+        </div>
+      `).join('');
+
+      drawOverviewCharts(healthyList.length, lowList.length, outList.length, catalogValuation);
+    }
+
+    function drawOverviewCharts(healthy, low, out, baseVal) {
+      const makeChart = (id, cfg) => {
+        if (state.charts[id]) state.charts[id].destroy();
+        const ctx = document.getElementById(id);
+        if (ctx) state.charts[id] = new Chart(ctx, cfg);
+      };
+
+      // Inline Sparkline: Total Sales (Green)
+      makeChart('spark-sales', {
+        type: 'line',
+        data: {
+          labels: ['1', '2', '3', '4', '5', '6'],
+          datasets: [{
+            data: [18, 26, 22, 34, 29, 42],
+            borderColor: '#22A06B',
+            backgroundColor: 'rgba(34, 160, 107, 0.16)',
+            borderWidth: 2,
+            pointRadius: 0,
+            tension: 0.4,
+            fill: true
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { display: false }, tooltip: { enabled: false } },
+          scales: { x: { display: false }, y: { display: false } }
+        }
+      });
+
+      // Inline Sparkline: Total Order (Coral Red)
+      makeChart('spark-orders', {
+        type: 'line',
+        data: {
+          labels: ['1', '2', '3', '4', '5', '6'],
+          datasets: [{
+            data: [35, 31, 38, 28, 30, 24],
+            borderColor: '#E35B5B',
+            backgroundColor: 'rgba(227, 91, 91, 0.16)',
+            borderWidth: 2,
+            pointRadius: 0,
+            tension: 0.4,
+            fill: true
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { display: false }, tooltip: { enabled: false } },
+          scales: { x: { display: false }, y: { display: false } }
+        }
+      });
+
+      // Total Customer Ring
+      makeChart('chart-customer-mix', {
+        type: 'doughnut',
+        data: {
+          labels: ['New', 'Loyal'],
+          datasets: [{
+            data: [64, 36],
+            backgroundColor: ['#2B2625', '#CFC4C0'],
+            borderWidth: 0
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          cutout: '66%',
+          plugins: { legend: { display: false } }
+        }
+      });
+
+      // Order Report Ring
+      makeChart('chart-order-channels', {
+        type: 'doughnut',
+        data: {
+          labels: ['E-commerce', 'Website', 'Store'],
+          datasets: [{
+            data: [67, 23, 10],
+            backgroundColor: ['#2B2625', '#7A7371', '#CFC4C0'],
+            borderWidth: 0
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          cutout: '66%',
+          plugins: { legend: { display: false } }
+        }
+      });
+
+      // Stock Health Doughnut
+      makeChart('chart-stock-health', {
+        type: 'doughnut',
+        data: {
+          labels: ['Ready Stock', 'Low Stock', 'Out of Stock'],
+          datasets: [{
+            data: [healthy, low, out],
+            backgroundColor: ['#22A06B', '#2B2625', '#E35B5B'],
+            borderColor: '#FFFFFF',
+            borderWidth: 2
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          cutout: '65%',
+          plugins: { legend: { labels: { color: '#7A7371', font: { size: 11 } } } }
+        }
+      });
+
+      // Last Year vs Running Year Wave Graph (Coral Red & Royal Blue from Image)
+      const scale = Math.max(10000, Math.round(baseVal / 6));
+      makeChart('chart-sales-comparison', {
+        type: 'line',
+        data: {
+          labels: ['Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'],
+          datasets: [
+            {
+              label: 'Last Year (₹)',
+              data: [scale * 0.72, scale * 0.85, scale * 0.78, scale * 0.94, scale * 0.88, scale * 1.05],
+              borderColor: '#E35B5B',
+              backgroundColor: 'rgba(227, 91, 91, 0.10)',
+              borderWidth: 2.5,
+              tension: 0.42,
+              fill: true
+            },
+            {
+              label: 'Running Year (₹)',
+              data: [scale * 0.84, scale * 0.98, scale * 1.12, scale * 1.06, scale * 1.25, scale * 1.40],
+              borderColor: '#3B66F5',
+              backgroundColor: 'rgba(59, 102, 245, 0.12)',
+              borderWidth: 2.5,
+              tension: 0.42,
+              fill: true
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { display: false } },
+          scales: {
+            x: { ticks: { color: '#7A7371' }, grid: { display: false } },
+            y: {
+              ticks: {
+                color: '#7A7371',
+                callback: (v) => '₹' + Number(v).toLocaleString('en-IN')
+              },
+              grid: { color: '#EDE6E4' }
+            }
+          }
+        }
+      });
+    }
+
+    function drawReportsCharts() {
+      const catTotals = {};
+      state.products.forEach(p => {
+        const c = p.category || 'General';
+        catTotals[c] = (catTotals[c] || 0) + ((Number(p.price) || 0) * (Number(p.quantity) || 0));
+      });
+
+      const makeChart = (id, cfg) => {
+        if (state.charts[id]) state.charts[id].destroy();
+        const ctx = document.getElementById(id);
+        if (ctx) state.charts[id] = new Chart(ctx, cfg);
+      };
+
+      makeChart('chart-val-category', {
+        type: 'bar',
+        data: {
+          labels: Object.keys(catTotals),
+          datasets: [{ label: 'Valuation (₹)', data: Object.values(catTotals), backgroundColor: '#2B2625', borderRadius: 8 }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { display: false } },
+          scales: {
+            x: { ticks: { color: '#7A7371' }, grid: { display: false } },
+            y: {
+              ticks: {
+                color: '#7A7371',
+                callback: (v) => '₹' + Number(v).toLocaleString('en-IN')
+              },
+              grid: { color: '#EDE6E4' }
+            }
+          }
+        }
+      });
+
+      const poStats = { PENDING: 0, RECEIVED: 0, CANCELLED: 0 };
+      state.purchaseOrders.forEach(o => { if (poStats[o.status] !== undefined) poStats[o.status]++; });
+      makeChart('chart-po-status', {
+        type: 'bar',
+        data: {
+          labels: ['Pending', 'Received', 'Cancelled'],
+          datasets: [{ label: 'Orders', data: [poStats.PENDING, poStats.RECEIVED, poStats.CANCELLED], backgroundColor: ['#7A7371', '#22A06B', '#E35B5B'], borderRadius: 8 }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { display: false } },
+          scales: {
+            x: { ticks: { color: '#7A7371' }, grid: { display: false } },
+            y: { ticks: { precision: 0, color: '#7A7371' }, grid: { color: '#EDE6E4' } }
+          }
+        }
+      });
+    }
+
+    function populateCategoryDropdown() {
+      const sel = document.getElementById('inv-category');
+      const prev = sel.value;
+      const cats = [...new Set(state.products.map(p => p.category).filter(Boolean))].sort();
+      sel.innerHTML = `<option value="ALL">Filter: Category</option>` + cats.map(c => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join('');
+      if (cats.includes(prev)) sel.value = prev;
+    }
+
+    function renderCategories() {
+      const grid = document.getElementById('categories-grid');
+      if (!grid) return;
+      const grouped = {};
+      state.products.forEach(p => {
+        const cat = p.category || 'Uncategorized';
+        if (!grouped[cat]) grouped[cat] = { count: 0, units: 0, value: 0 };
+        grouped[cat].count += 1;
+        grouped[cat].units += Number(p.quantity) || 0;
+        grouped[cat].value += (Number(p.price) || 0) * (Number(p.quantity) || 0);
+      });
+      const entries = Object.entries(grouped);
+      grid.innerHTML = entries.length
+        ? entries.map(([cat, info]) => `
+          <div class="studio-card p-5 space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="font-bold text-sm text-[#2B2625]">${escapeHtml(cat)}</span>
+              <span class="px-2.5 py-0.5 rounded-full text-[11px] mono bg-[#2B2625] text-white">${info.count} SKUs</span>
+            </div>
+            <div class="text-xs text-[#7A7371] flex justify-between pt-1">
+              <span>Total Units: <strong class="text-[#2B2625] mono">${info.units}</strong></span>
+              <span>Value: <strong class="text-[#2B2625] mono">${formatINR(info.value)}</strong></span>
+            </div>
+          </div>
+        `).join('')
+        : `<div class="studio-card p-6 text-[#7A7371]">No categories available.</div>`;
+    }
+
+    function runGlobalSearch() {
+      const q = (document.getElementById('global-sku-search').value || document.getElementById('dedicated-search-input').value || '').trim().toLowerCase();
+      state.ui.invSearch = q;
+      const dedInput = document.getElementById('dedicated-search-input');
+      if (dedInput && dedInput.value.toLowerCase() !== q) dedInput.value = q;
+      renderSearchResults();
+      renderInventoryTable();
+      if (q && state.ui.route !== 'inventory' && state.ui.route !== 'search') {
+        navigateTo('search');
+      }
+    }
+
+    function renderSearchResults() {
+      const container = document.getElementById('search-results-container');
+      const q = (state.ui.invSearch || '').toLowerCase();
+      const matches = state.products.filter(p =>
+        !q ||
+        String(p.id).toLowerCase().includes(q) ||
+        String(p.name || '').toLowerCase().includes(q) ||
+        String(p.category || '').toLowerCase().includes(q) ||
+        String(p.location || '').toLowerCase().includes(q) ||
+        String(p.supplier || '').toLowerCase().includes(q)
+      );
+      const countEl = document.getElementById('live-match-count');
+      if (countEl) countEl.textContent = String(matches.length);
+      if (!container) return;
+
+      container.innerHTML = matches.length
+        ? matches.map(p => `
+          <div class="p-4 rounded-xl border border-[#E5DCDA] bg-[#FAF7F6] flex flex-col justify-between gap-3">
+            <div>
+              <div class="flex items-center justify-between text-[11px] mono text-[#7A7371]">
+                <span>#${escapeHtml(p.id)}</span>
+                <span>${escapeHtml(p.location || 'Warehouse 1')}</span>
+              </div>
+              <div class="font-bold text-sm text-[#2B2625] mt-1">${escapeHtml(p.name)}</div>
+              <div class="text-[11px] text-[#7A7371] mt-0.5">${escapeHtml(p.category)} &bull; ${escapeHtml(p.supplier)}</div>
+            </div>
+            <div class="flex items-center justify-between pt-2 border-t border-[#E5DCDA]">
+              <span class="mono font-bold text-[#2B2625]">${formatINR(p.price)} &bull; ${p.quantity} left</span>
+              <button onclick="selectPreviewProduct(${p.id}); navigateTo('inventory');" class="btn-charcoal px-3 py-1 text-[11px]">Preview</button>
+            </div>
+          </div>
+        `).join('')
+        : `<div class="col-span-full text-center py-8 text-[#7A7371]">No matching products or SKUs found.</div>`;
+    }
+
+    function applySortPreset(val) {
+      const [key, dir] = val.split('-');
+      state.ui.invSortKey = key;
+      state.ui.invSortDir = dir || 'asc';
+      renderInventoryTable();
+    }
+
+    function setInventoryLayout(layout) {
+      state.ui.invLayout = layout;
+      document.getElementById('inv-table-wrapper').classList.toggle('hidden', layout !== 'list');
+      document.getElementById('inv-grid-wrapper').classList.toggle('hidden', layout !== 'grid');
+      document.getElementById('btn-view-list').className = layout === 'list'
+        ? 'px-2.5 py-1 rounded-lg text-xs bg-[#2B2625] text-white transition'
+        : 'px-2.5 py-1 rounded-lg text-xs text-[#7A7371] hover:text-[#2B2625] transition';
+      document.getElementById('btn-view-grid').className = layout === 'grid'
+        ? 'px-2.5 py-1 rounded-lg text-xs bg-[#2B2625] text-white transition'
+        : 'px-2.5 py-1 rounded-lg text-xs text-[#7A7371] hover:text-[#2B2625] transition';
+      renderInventoryTable();
+    }
+
+    function setProductSort(key) {
+      if (state.ui.invSortKey === key) {
+        state.ui.invSortDir = state.ui.invSortDir === 'asc' ? 'desc' : 'asc';
+      } else {
+        state.ui.invSortKey = key;
+        state.ui.invSortDir = 'asc';
+      }
+      renderInventoryTable();
+    }
+
+    function getFilteredProducts() {
+      const q = state.ui.invSearch.toLowerCase();
+      return state.products
+        .filter(p => {
+          const matchText = !q ||
+            String(p.id).toLowerCase().includes(q) ||
+            String(p.name || '').toLowerCase().includes(q) ||
+            String(p.location || '').toLowerCase().includes(q);
+          const matchCat = state.ui.invCategory === 'ALL' || p.category === state.ui.invCategory;
+          const matchLoc = state.ui.invLocation === 'ALL' || (p.location || 'Warehouse 1') === state.ui.invLocation;
+          const matchSt = state.ui.invStatus === 'ALL' || getProductStockState(p) === state.ui.invStatus;
+          return matchText && matchCat && matchLoc && matchSt;
+        })
+        .sort((a, b) => {
+          const dir = state.ui.invSortDir === 'asc' ? 1 : -1;
+          const va = a[state.ui.invSortKey] ?? '';
+          const vb = b[state.ui.invSortKey] ?? '';
+          if (typeof va === 'number' && typeof vb === 'number') return (va - vb) * dir;
+          return String(va).localeCompare(String(vb)) * dir;
+        });
+    }
+
+    function selectPreviewProduct(id) {
+      state.selectedProductId = Number(id);
+      renderPreviewProduct();
+      renderInventoryTable();
+    }
+
+    function renderPreviewProduct() {
+      const p = state.products.find(x => Number(x.id) === Number(state.selectedProductId)) || state.products[0];
+      if (!p) return;
+      const st = getProductStockState(p);
+      document.getElementById('preview-sku-badge').textContent = `#${p.id}`;
+      document.getElementById('preview-category-tag').textContent = p.category;
+      document.getElementById('preview-title').textContent = `${p.id} - ${p.name}`;
+      document.getElementById('preview-subtitle').textContent = p.supplier;
+      document.getElementById('preview-stock-loc').textContent = `${p.quantity} - ${p.location || 'Warehouse 1'}`;
+      document.getElementById('preview-price').textContent = formatINR(p.price);
+      document.getElementById('preview-valuation').textContent = formatINR((Number(p.price) || 0) * (Number(p.quantity) || 0));
+
+      const pill = document.getElementById('preview-status-pill');
+      if (st === 'OUT_OF_STOCK') {
+        pill.className = 'font-bold text-[#E35B5B]';
+        pill.textContent = 'Out of Stock';
+      } else if (st === 'LOW_STOCK') {
+        pill.className = 'font-bold text-[#E5DCDA]';
+        pill.textContent = 'Low Stock';
+      } else {
+        pill.className = 'font-bold text-[#22A06B]';
+        pill.textContent = 'Ready Stock';
+      }
+
+      document.getElementById('preview-actions').innerHTML = `
+        <button onclick="runProtectedAction(() => openProductModal(${p.id}), 'Edit product')" class="py-2 px-3 rounded-xl bg-white/10 hover:bg-white/20 text-white font-semibold text-xs flex items-center justify-center gap-1.5 transition">
+          <i data-lucide="pencil" class="w-3.5 h-3.5"></i> Edit
+        </button>
+        <button onclick="runProtectedAction(() => patchStock(${p.id}, 1), 'Increase stock')" class="py-2 px-3 rounded-xl bg-white hover:bg-[#FAF7F6] text-[#2B2625] font-bold text-xs flex items-center justify-center gap-1.5 transition">
+          <i data-lucide="plus" class="w-3.5 h-3.5"></i> Stock +1
+        </button>
+      `;
+      lucide.createIcons();
+    }
+
+    function renderInventoryTable() {
+      const rows = getFilteredProducts();
+      const total = rows.length;
+      const size = state.ui.invPageSize;
+      const totalPages = Math.max(1, Math.ceil(total / size));
+      if (state.ui.invPage > totalPages) state.ui.invPage = totalPages;
+
+      const start = (state.ui.invPage - 1) * size;
+      const slice = rows.slice(start, start + size);
+
+      document.getElementById('inv-page-summary').textContent =
+        total === 0 ? 'Showing 0 of 0' : `Showing ${start + 1}\u2013${Math.min(start + size, total)} of ${total}`;
+      document.getElementById('inv-page-label').textContent = `Page ${state.ui.invPage} / ${totalPages}`;
+      document.getElementById('inv-prev-btn').disabled = state.ui.invPage <= 1;
+      document.getElementById('inv-next-btn').disabled = state.ui.invPage >= totalPages;
+
+      const tbody = document.getElementById('inv-tbody');
+      const grid = document.getElementById('inv-grid-wrapper');
+
+      if (!slice.length) {
+        tbody.innerHTML = `<tr><td colspan="7" class="py-8 text-center text-[#7A7371]">No matching products found.</td></tr>`;
+        grid.innerHTML = `<div class="col-span-full py-8 text-center text-[#7A7371]">No matching products found.</div>`;
+        return;
+      }
+
+      tbody.innerHTML = slice.map(p => {
+        const isSelected = Number(p.id) === Number(state.selectedProductId);
+        return `
+          <tr onclick="selectPreviewProduct(${p.id})" class="cursor-pointer transition ${isSelected ? 'bg-[#F4EFEA]' : 'hover:bg-[#FAF7F6]'}">
+            <td class="py-3 px-3 mono font-bold text-[#2B2625]">${escapeHtml(p.id)}</td>
+            <td class="py-3 px-3">
+              <div class="font-bold text-[#2B2625]">${escapeHtml(p.name)}</div>
+              <div class="text-[11px] text-[#7A7371]">${escapeHtml(p.category)}</div>
+            </td>
+            <td class="py-3 px-3 mono text-[#7A7371]">SKU-${escapeHtml(p.id)}</td>
+            <td class="py-3 px-3 text-[#7A7371]">${escapeHtml(p.location || 'Warehouse 1')}</td>
+            <td class="py-3 px-3 text-right mono font-bold text-[#2B2625]">${formatINR(p.price)}</td>
+            <td class="py-3 px-3 text-center mono font-bold">${p.quantity}</td>
+            <td class="py-3 px-3 text-right" onclick="event.stopPropagation()">
+              <div class="inline-flex items-center gap-1">
+                <button onclick="openProductDetail(${p.id})" title="View" class="p-1.5 rounded-lg hover:bg-[#E5DCDA] transition"><i data-lucide="eye" class="w-3.5 h-3.5 text-[#2B2625]"></i></button>
+                <button onclick="runProtectedAction(() => openProductModal(${p.id}), 'Edit product')" title="Edit" class="p-1.5 rounded-lg hover:bg-[#E5DCDA] transition"><i data-lucide="pencil" class="w-3.5 h-3.5 text-[#2B2625]"></i></button>
+                <button onclick="runProtectedAction(() => patchStock(${p.id}, -1), 'Decrease stock')" ${Number(p.quantity) <= 0 ? 'disabled' : ''} class="btn-taupe px-2 py-0.5 text-[11px] mono">-1</button>
+                <button onclick="runProtectedAction(() => patchStock(${p.id}, 1), 'Increase stock')" class="btn-taupe px-2 py-0.5 text-[11px] mono">+1</button>
+                <button onclick="runProtectedAction(() => deleteProduct(${p.id}), 'Delete product')" title="Delete" class="p-1.5 rounded-lg hover:bg-[#E5DCDA] transition"><i data-lucide="trash-2" class="w-3.5 h-3.5 text-[#E35B5B]"></i></button>
+              </div>
+            </td>
+          </tr>
+        `;
+      }).join('');
+
+      grid.innerHTML = slice.map(p => `
+        <div onclick="selectPreviewProduct(${p.id})" class="cursor-pointer p-4 rounded-xl border border-[#E5DCDA] bg-[#FAF7F6] hover:border-[#2B2625] transition space-y-2">
+          <div class="flex justify-between text-[11px] mono text-[#7A7371]">
+            <span>#${escapeHtml(p.id)}</span>
+            <span>${escapeHtml(p.location || 'Warehouse 1')}</span>
+          </div>
+          <div class="font-bold text-[#2B2625] text-sm">${escapeHtml(p.name)}</div>
+          <div class="flex justify-between items-center pt-1">
+            <span class="mono font-bold text-[#2B2625]">${formatINR(p.price)}</span>
+            <span class="mono text-[#7A7371]">Stock: ${p.quantity}</span>
+          </div>
+        </div>
+      `).join('');
+
+      lucide.createIcons();
+    }
+
+    function openProductModal(productId = null) {
+      document.getElementById('product-form').reset();
+      const idInput = document.getElementById('prod-id');
+      if (productId !== null) {
+        const p = state.products.find(x => Number(x.id) === Number(productId));
+        if (!p) return;
+        document.getElementById('prod-modal-title').textContent = `Edit Product #${p.id}`;
+        document.getElementById('prod-edit-mode').value = 'edit';
+        idInput.value = p.id;
+        idInput.readOnly = true;
+        document.getElementById('prod-name').value = p.name;
+        document.getElementById('prod-category').value = p.category;
+        document.getElementById('prod-supplier').value = p.supplier;
+        document.getElementById('prod-location').value = p.location || 'Warehouse 1';
+        document.getElementById('prod-price').value = p.price;
+        document.getElementById('prod-quantity').value = p.quantity;
+        document.getElementById('prod-minStock').value = p.minStock;
+      } else {
+        document.getElementById('prod-modal-title').textContent = 'Add Item';
+        document.getElementById('prod-edit-mode').value = 'create';
+        idInput.readOnly = false;
+      }
+      document.getElementById('modal-product').classList.remove('hidden');
+    }
+
+    document.getElementById('product-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const mode = document.getElementById('prod-edit-mode').value;
+      const dto = {
+        id: Number(document.getElementById('prod-id').value),
+        name: document.getElementById('prod-name').value.trim(),
+        category: document.getElementById('prod-category').value.trim(),
+        supplier: document.getElementById('prod-supplier').value.trim(),
+        location: document.getElementById('prod-location').value.trim() || 'Warehouse 1',
+        price: Number(document.getElementById('prod-price').value),
+        quantity: Number(document.getElementById('prod-quantity').value),
+        minStock: Number(document.getElementById('prod-minStock').value)
+      };
+
+      const existing = state.products.find(p => Number(p.id) === dto.id);
+      const prevQty = existing ? Number(existing.quantity) : 0;
+
+      try {
+        if (mode === 'create') {
+          await apiFetch('/api/products', { method: 'POST', body: JSON.stringify(dto) });
+          appendAudit('PRODUCT_CREATED', dto.id, dto.quantity, 0, dto.quantity);
+          showToast(`Product #${dto.id} saved.`, 'success');
+        } else {
+          await apiFetch(`/api/products/${dto.id}`, { method: 'PUT', body: JSON.stringify(dto) });
+          appendAudit('PRODUCT_UPDATED', dto.id, dto.quantity - prevQty, prevQty, dto.quantity);
+          showToast(`Product #${dto.id} updated.`, 'success');
+        }
+        state.selectedProductId = dto.id;
+        closeModal('modal-product');
+        await syncAllData();
+      } catch (err) {
+        showToast(`Failed to persist product: ${err.message}`, 'error');
+      }
+    });
+
+    async function patchStock(id, change) {
+      const p = state.products.find(x => Number(x.id) === Number(id));
+      if (!p) return;
+      const prev = Number(p.quantity);
+      if (prev + change < 0) return;
+
+      try {
+        await apiFetch(`/api/products/${id}/stock?change=${change}`, { method: 'PATCH' });
+        appendAudit(change > 0 ? 'STOCK_ADDED' : 'STOCK_DEDUCTED', id, change, prev, prev + change);
+        showToast(`Updated stock for #${id} (${change > 0 ? '+' : ''}${change}).`, 'success');
+        await syncAllData();
+      } catch (err) {
+        showToast(`Stock update failed: ${err.message}`, 'error');
+      }
+    }
+
+    async function deleteProduct(id) {
+      const p = state.products.find(x => Number(x.id) === Number(id));
+      if (!p) return;
+      if (!confirm(`Delete product #${id} (${p.name})?`)) return;
+
+      try {
+        await apiFetch(`/api/products/${id}`, { method: 'DELETE' });
+        appendAudit('PRODUCT_DELETED', id, -Number(p.quantity), Number(p.quantity), 0);
+        showToast(`Product #${id} deleted.`, 'success');
+        await syncAllData();
+      } catch (err) {
+        showToast(`Delete failed: ${err.message}`, 'error');
+      }
+    }
+
+    function openProductDetail(id) {
+      const p = state.products.find(x => Number(x.id) === Number(id));
+      if (!p) return;
+      document.getElementById('prod-detail-content').innerHTML = `
+        <div class="flex justify-between py-1.5 border-b border-[#D8CECB]"><span class="text-[#7A7371]">No ID / SKU</span><span class="mono font-bold">#${escapeHtml(p.id)}</span></div>
+        <div class="flex justify-between py-1.5 border-b border-[#D8CECB]"><span class="text-[#7A7371]">Product</span><span class="font-bold">${escapeHtml(p.name)}</span></div>
+        <div class="flex justify-between py-1.5 border-b border-[#D8CECB]"><span class="text-[#7A7371]">Category</span><span>${escapeHtml(p.category)}</span></div>
+        <div class="flex justify-between py-1.5 border-b border-[#D8CECB]"><span class="text-[#7A7371]">Location</span><span>${escapeHtml(p.location || 'Warehouse 1')}</span></div>
+        <div class="flex justify-between py-1.5 border-b border-[#D8CECB]"><span class="text-[#7A7371]">Supplier</span><span>${escapeHtml(p.supplier)}</span></div>
+        <div class="flex justify-between py-1.5 border-b border-[#D8CECB]"><span class="text-[#7A7371]">Unit Price (INR)</span><span class="mono">${formatINR(p.price)}</span></div>
+        <div class="flex justify-between py-1.5 border-b border-[#D8CECB]"><span class="text-[#7A7371]">Quantity / Min</span><span class="mono">${p.quantity} / ${p.minStock}</span></div>
+        <div class="flex justify-between py-1.5"><span class="text-[#7A7371]">Total Valuation (INR)</span><span class="mono font-extrabold">${formatINR(Number(p.price) * Number(p.quantity))}</span></div>
+      `;
+      document.getElementById('modal-product-detail').classList.remove('hidden');
+    }
+
+    function exportProductsToCSV() {
+      if (!state.products.length) {
+        showToast('No products to export.', 'error');
+        return;
+      }
+      const header = ['id', 'name', 'category', 'location', 'quantity', 'minStock', 'price_inr', 'supplier'].join(',');
+      const lines = state.products.map(p => [
+        p.id,
+        `"${String(p.name || '').replace(/"/g, '""')}"`,
+        `"${String(p.category || '').replace(/"/g, '""')}"`,
+        `"${String(p.location || 'Warehouse 1').replace(/"/g, '""')}"`,
+        p.quantity,
+        p.minStock,
+        p.price,
+        `"${String(p.supplier || '').replace(/"/g, '""')}"`
+      ].join(','));
+      const blob = new Blob([[header, ...lines].join('\n')], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = `inventory-inr-${new Date().toISOString().slice(0, 10)}.csv`;
+      link.click();
+      URL.revokeObjectURL(url);
+      showToast('Inventory CSV (INR) downloaded.', 'success');
+    }
+
+    function renderPurchaseOrders() {
+      const list = state.purchaseOrders.filter(o => state.ui.poFilter === 'ALL' || o.status === state.ui.poFilter);
+      const tbody = document.getElementById('po-tbody');
+      if (!list.length) {
+        tbody.innerHTML = `<tr><td colspan="7" class="py-8 text-center text-[#7A7371]">No purchase orders in this filter.</td></tr>`;
+        return;
+      }
+      tbody.innerHTML = list.map(o => `
+        <tr class="hover:bg-[#FAF7F6]">
+          <td class="py-3 px-4 mono font-bold">#${escapeHtml(o.id)}</td>
+          <td class="py-3 px-4">${escapeHtml(o.supplierName)}</td>
+          <td class="py-3 px-4 font-medium">${escapeHtml(o.productName)} <span class="mono text-[#7A7371]">(#${escapeHtml(o.productId)})</span></td>
+          <td class="py-3 px-4 text-right mono">${o.quantity}</td>
+          <td class="py-3 px-4 text-right mono font-bold">${formatINR(o.totalCost)}</td>
+          <td class="py-3 px-4"><span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-[#F4EFEA] text-[#2B2625]">${escapeHtml(o.status)}</span></td>
+          <td class="py-3 px-4 text-right">
+            ${o.status === 'PENDING' ? `
+              <button onclick="runProtectedAction(() => receivePO(${o.id}), 'Receive purchase order')" class="btn-charcoal px-3 py-1 text-[11px] mr-1">Mark Received</button>
+              <button onclick="runProtectedAction(() => cancelPO(${o.id}), 'Cancel purchase order')" class="btn-taupe px-3 py-1 text-[11px]">Cancel</button>
+            ` : `<span class="text-[#7A7371] text-[11px]">Completed</span>`}
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    function openPOModal() {
+      const supSel = document.getElementById('po-supplier');
+      const prodSel = document.getElementById('po-product');
+      supSel.innerHTML = state.suppliers.map(s => `<option value="${escapeHtml(s.companyName)}">${escapeHtml(s.companyName)}</option>`).join('');
+      prodSel.innerHTML = state.products.map(p => `<option value="${escapeHtml(p.id)}" data-price="${p.price}" data-name="${escapeHtml(p.name)}">#${escapeHtml(p.id)} &mdash; ${escapeHtml(p.name)} (${formatINR(p.price)})</option>`).join('');
+      calcPOTotal();
+      document.getElementById('modal-po').classList.remove('hidden');
+    }
+
+    function calcPOTotal() {
+      const opt = document.getElementById('po-product').selectedOptions[0];
+      const price = opt ? Number(opt.dataset.price || 0) : 0;
+      const qty = Number(document.getElementById('po-qty').value || 0);
+      document.getElementById('po-total').value = formatINR(price * qty);
+    }
+
+    document.getElementById('po-product').addEventListener('change', calcPOTotal);
+    document.getElementById('po-qty').addEventListener('input', calcPOTotal);
+
+    document.getElementById('po-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const supName = document.getElementById('po-supplier').value;
+      const prodOpt = document.getElementById('po-product').selectedOptions[0];
+      const qty = Number(document.getElementById('po-qty').value);
+      const unitPrice = Number(prodOpt.dataset.price);
+      const body = {
+        supplierName: supName,
+        lines: [{
+          productId: Number(prodOpt.value),
+          quantity: qty,
+          unitCost: unitPrice
+        }]
+      };
+      try {
+        await apiFetch('/api/purchase-orders', { method: 'POST', body: JSON.stringify(body) });
+        appendAudit('PO_CREATED', prodOpt.value, 0, null, null);
+        showToast('Purchase order created.', 'success');
+        closeModal('modal-po');
+        await syncAllData();
+      } catch (err) {
+        showToast(`PO error: ${err.message}`, 'error');
+      }
+    });
+
+    async function receivePO(poId) {
+      const po = state.purchaseOrders.find(x => Number(x.id) === Number(poId));
+      if (!po) return;
+      const prod = state.products.find(x => Number(x.id) === Number(po.productId));
+      const prevQty = prod ? Number(prod.quantity) : 0;
+      try {
+        await apiFetch(`/api/purchase-orders/${poId}/receive`, { method: 'POST' });
+        await apiFetch(`/api/products/${po.productId}/stock?change=${Number(po.quantity)}`, { method: 'PATCH' });
+        appendAudit('PO_RECEIVED', po.productId, Number(po.quantity), prevQty, prevQty + Number(po.quantity));
+        showToast(`PO #${poId} received and stock updated.`, 'success');
+        await syncAllData();
+      } catch (err) {
+        showToast(`Receive failed: ${err.message}`, 'error');
+      }
+    }
+
+    async function cancelPO(poId) {
+      try {
+        await apiFetch(`/api/purchase-orders/${poId}/cancel`, { method: 'POST' });
+        showToast(`PO #${poId} cancelled.`, 'info');
+        await syncAllData();
+      } catch (err) {
+        showToast(`Cancel failed: ${err.message}`, 'error');
+      }
+    }
+
+    function renderSuppliers() {
+      const q = state.ui.supSearch.toLowerCase();
+      const list = state.suppliers.filter(s => !q || String(s.companyName).toLowerCase().includes(q) || String(s.contactPerson).toLowerCase().includes(q));
+      const tbody = document.getElementById('sup-tbody');
+      tbody.innerHTML = list.length ? list.map(s => {
+        const linked = state.products.filter(p => p.supplier === s.companyName).length;
+        return `
+          <tr class="hover:bg-[#FAF7F6]">
+            <td class="py-3 px-4 font-bold">${escapeHtml(s.companyName)}</td>
+            <td class="py-3 px-4">${escapeHtml(s.contactPerson)}</td>
+            <td class="py-3 px-4"><div>${escapeHtml(s.email)}</div><div class="text-[11px] text-[#7A7371] mono">${escapeHtml(s.phone)}</div></td>
+            <td class="py-3 px-4 text-center mono">${escapeHtml(s.leadTimeDays)}d</td>
+            <td class="py-3 px-4 text-center mono font-bold">${linked}</td>
+            <td class="py-3 px-4 text-right">
+              <button onclick="runProtectedAction(() => openSupplierModal(${s.id}), 'Edit supplier')" class="p-1.5 rounded-lg hover:bg-[#E5DCDA] mr-1"><i data-lucide="pencil" class="w-3.5 h-3.5"></i></button>
+              <button onclick="runProtectedAction(() => deleteSupplier(${s.id}), 'Delete supplier')" class="p-1.5 rounded-lg hover:bg-[#E5DCDA]"><i data-lucide="trash-2" class="w-3.5 h-3.5 text-[#E35B5B]"></i></button>
+            </td>
+          </tr>`;
+      }).join('') : `<tr><td colspan="6" class="py-8 text-center text-[#7A7371]">No suppliers found.</td></tr>`;
+      lucide.createIcons();
+    }
+
+    function openSupplierModal(id = null) {
+      document.getElementById('sup-form').reset();
+      document.getElementById('sup-id').value = id || '';
+      document.getElementById('sup-modal-title').textContent = id ? 'Edit Supplier' : 'Add Supplier';
+      if (id) {
+        const s = state.suppliers.find(x => Number(x.id) === Number(id));
+        if (s) {
+          document.getElementById('sup-company').value = s.companyName;
+          document.getElementById('sup-contact').value = s.contactPerson;
+          document.getElementById('sup-email').value = s.email;
+          document.getElementById('sup-phone').value = s.phone;
+          document.getElementById('sup-lead').value = s.leadTimeDays;
+        }
+      }
+      document.getElementById('modal-supplier').classList.remove('hidden');
+    }
+
+    document.getElementById('sup-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const id = document.getElementById('sup-id').value;
+      const body = {
+        companyName: document.getElementById('sup-company').value.trim(),
+        contactPerson: document.getElementById('sup-contact').value.trim(),
+        email: document.getElementById('sup-email').value.trim(),
+        phone: document.getElementById('sup-phone').value.trim(),
+        leadTimeDays: Number(document.getElementById('sup-lead').value)
+      };
+      try {
+        await apiFetch(id ? `/api/suppliers/${id}` : '/api/suppliers', { method: id ? 'PUT' : 'POST', body: JSON.stringify(body) });
+        appendAudit(id ? 'SUPPLIER_UPDATED' : 'SUPPLIER_CREATED', 'SUP', 0, null, null);
+        showToast('Supplier saved.', 'success');
+        closeModal('modal-supplier');
+        await syncAllData();
+      } catch (err) {
+        showToast(`Supplier save error: ${err.message}`, 'error');
+      }
+    });
+
+    async function deleteSupplier(id) {
+      if (!confirm('Delete supplier?')) return;
+      try {
+        await apiFetch(`/api/suppliers/${id}`, { method: 'DELETE' });
+        appendAudit('SUPPLIER_DELETED', 'SUP', 0, null, null);
+        showToast('Supplier deleted.', 'info');
+        await syncAllData();
+      } catch (err) {
+        showToast(`Delete failed: ${err.message}`, 'error');
+      }
+    }
+
+    function renderCustomers() {
+      const q = state.ui.custSearch.toLowerCase();
+      const list = state.customers.filter(c => !q || String(c.name).toLowerCase().includes(q) || String(c.email).toLowerCase().includes(q));
+      const tbody = document.getElementById('cust-tbody');
+      tbody.innerHTML = list.length ? list.map(c => `
+        <tr class="hover:bg-[#FAF7F6]">
+          <td class="py-3 px-4 font-bold">${escapeHtml(c.name)}</td>
+          <td class="py-3 px-4">${escapeHtml(c.email)}</td>
+          <td class="py-3 px-4 mono">${escapeHtml(c.phone)}</td>
+          <td class="py-3 px-4 text-[#7A7371]">${escapeHtml(c.address)}</td>
+          <td class="py-3 px-4 text-right mono">${Number(c.ordersCount || 0)}</td>
+          <td class="py-3 px-4 text-right">
+            <button onclick="runProtectedAction(() => openCustomerModal(${c.id}), 'Edit customer')" class="p-1.5 rounded-lg hover:bg-[#E5DCDA] mr-1"><i data-lucide="pencil" class="w-3.5 h-3.5"></i></button>
+            <button onclick="runProtectedAction(() => deleteCustomer(${c.id}), 'Delete customer')" class="p-1.5 rounded-lg hover:bg-[#E5DCDA]"><i data-lucide="trash-2" class="w-3.5 h-3.5 text-[#E35B5B]"></i></button>
+          </td>
+        </tr>
+      `).join('') : `<tr><td colspan="6" class="py-8 text-center text-[#7A7371]">No customers found.</td></tr>`;
+      lucide.createIcons();
+    }
+
+    function openCustomerModal(id = null) {
+      document.getElementById('cust-form').reset();
+      document.getElementById('cust-id').value = id || '';
+      document.getElementById('cust-modal-title').textContent = id ? 'Edit Customer' : 'Add Customer';
+      if (id) {
+        const c = state.customers.find(x => Number(x.id) === Number(id));
+        if (c) {
+          document.getElementById('cust-name').value = c.name;
+          document.getElementById('cust-email').value = c.email;
+          document.getElementById('cust-phone').value = c.phone;
+          document.getElementById('cust-address').value = c.address;
+        }
+      }
+      document.getElementById('modal-customer').classList.remove('hidden');
+    }
+
+    document.getElementById('cust-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const id = document.getElementById('cust-id').value;
+      const body = {
+        name: document.getElementById('cust-name').value.trim(),
+        email: document.getElementById('cust-email').value.trim(),
+        phone: document.getElementById('cust-phone').value.trim(),
+        address: document.getElementById('cust-address').value.trim()
+      };
+      try {
+        await apiFetch(id ? `/api/customers/${id}` : '/api/customers', { method: id ? 'PUT' : 'POST', body: JSON.stringify(body) });
+        appendAudit(id ? 'CUSTOMER_UPDATED' : 'CUSTOMER_CREATED', 'CUST', 0, null, null);
+        showToast('Customer saved.', 'success');
+        closeModal('modal-customer');
+        await syncAllData();
+      } catch (err) {
+        showToast(`Customer save error: ${err.message}`, 'error');
+      }
+    });
+
+    async function deleteCustomer(id) {
+      if (!confirm('Delete customer?')) return;
+      try {
+        await apiFetch(`/api/customers/${id}`, { method: 'DELETE' });
+        appendAudit('CUSTOMER_DELETED', 'CUST', 0, null, null);
+        showToast('Customer deleted.', 'info');
+        await syncAllData();
+      } catch (err) {
+        showToast(`Delete failed: ${err.message}`, 'error');
+      }
+    }
+
+    // Inbox Operations Feed
+    function renderInbox() {
+      const q = (state.ui.inboxSearch || '').toLowerCase();
+      const items = state.inbox.filter(m => !q || m.sender.toLowerCase().includes(q) || m.preview.toLowerCase().includes(q));
+      const countEl = document.getElementById('sidebar-inbox-count');
+      if (countEl) countEl.textContent = String(state.inbox.length);
+
+      const listEl = document.getElementById('inbox-thread-list');
+      if (!listEl) return;
+      listEl.innerHTML = items.map(m => `
+        <div onclick="selectInboxMessage(${m.id})" class="cursor-pointer p-3 rounded-xl border border-white/10 hover:bg-white/10 transition">
+          <div class="flex items-center justify-between">
+            <span class="font-bold text-white">${escapeHtml(m.sender)}</span>
+            <span class="text-[10px] mono text-[#B8B0AE]">${escapeHtml(m.time)}</span>
+          </div>
+          <div class="text-[11px] text-[#B8B0AE] truncate mt-0.5">${escapeHtml(m.preview)}</div>
+        </div>
+      `).join('');
+    }
+
+    function selectInboxMessage(id) {
+      const m = state.inbox.find(x => x.id === id);
+      if (!m) return;
+      document.getElementById('inbox-active-title').textContent = m.sender;
+      document.getElementById('inbox-active-meta').textContent = `${m.role} • ${m.time}`;
+      document.getElementById('inbox-active-body').textContent = m.body;
+    }
+
+    document.getElementById('inbox-search').addEventListener('input', e => {
+      state.ui.inboxSearch = e.target.value;
+      renderInbox();
+    });
+
+    document.getElementById('inbox-reply-form').addEventListener('submit', e => {
+      e.preventDefault();
+      const inp = document.getElementById('inbox-reply-input');
+      const txt = inp.value.trim();
+      if (!txt) return;
+      state.inbox.unshift({
+        id: Date.now(),
+        sender: 'Operations Note',
+        role: 'Inventory Engine',
+        time: 'Just now',
+        preview: txt,
+        body: txt
+      });
+      inp.value = '';
+      renderInbox();
+      selectInboxMessage(state.inbox[0].id);
+      showToast('Note posted to inbox feed.', 'success');
+    });
+
+    function appendAudit(action, sku, change, previous, next) {
+      state.auditLogs.unshift({
+        timestamp: new Date().toISOString().replace('T', ' ').slice(0, 19),
+        user: isAuthenticated() ? (state.user.username || 'operator') : 'operator',
+        action,
+        sku: String(sku),
+        change,
+        previous: previous ?? '\u2014',
+        next: next ?? '\u2014'
+      });
+    }
+
+    function renderAuditLogs() {
+      const tbody = document.getElementById('audit-tbody');
+      tbody.innerHTML = state.auditLogs.length ? state.auditLogs.map(l => `
+        <tr class="hover:bg-[#FAF7F6]">
+          <td class="py-3 px-4 mono text-[#7A7371]">${escapeHtml(l.timestamp)}</td>
+          <td class="py-3 px-4 font-semibold">${escapeHtml(l.user)}</td>
+          <td class="py-3 px-4 mono"><span class="px-2 py-0.5 rounded bg-[#F4EFEA] text-[#2B2625] text-[11px] font-bold">${escapeHtml(l.action)}</span></td>
+          <td class="py-3 px-4 mono font-bold">#${escapeHtml(l.sku)}</td>
+          <td class="py-3 px-4 text-right mono font-bold text-[#22A06B]">${Number(l.change) > 0 ? '+' : ''}${escapeHtml(l.change)}</td>
+          <td class="py-3 px-4 text-right mono text-[#7A7371]">${escapeHtml(l.previous)}</td>
+          <td class="py-3 px-4 text-right mono">${escapeHtml(l.next)}</td>
+        </tr>
+      `).join('') : `<tr><td colspan="7" class="py-8 text-center text-[#7A7371]">No audit events recorded.</td></tr>`;
+    }
+
+    function openProfileViewModal() {
+      closeProfileDropdown();
+      const u = state.user || {};
+      document.getElementById('profile-modal-heading').textContent = 'Profile';
+      document.getElementById('profile-modal-body').innerHTML = `
+        <div class="space-y-2">
+          <div class="flex justify-between py-2 border-b border-[#D8CECB]"><span class="text-[#7A7371]">Status</span><span class="font-bold text-[#22A06B]">${isAuthenticated() ? 'Signed In' : 'Not Signed In'}</span></div>
+          <div class="flex justify-between py-2 border-b border-[#D8CECB]"><span class="text-[#7A7371]">Username</span><span class="mono">${escapeHtml(u.username || '\u2014')}</span></div>
+          <div class="flex justify-between py-2"><span class="text-[#7A7371]">Role</span><span class="mono">${escapeHtml(u.role || '\u2014')}</span></div>
+        </div>
+        <div class="pt-2 flex justify-end"><button onclick="closeModal('modal-profile')" class="btn-charcoal px-4 py-2 text-xs">Done</button></div>
+      `;
+      document.getElementById('modal-profile').classList.remove('hidden');
+    }
+
+    function openEditProfileModal() {
+      closeProfileDropdown();
+      const u = state.user || {};
+      document.getElementById('profile-modal-heading').textContent = 'Edit Profile';
+      document.getElementById('profile-modal-body').innerHTML = `
+        <form id="edit-profile-inline-form" class="space-y-3">
+          <div><label class="block font-semibold mb-1">Full Name</label><input id="ep-name" type="text" required value="${escapeHtml(u.fullName || '')}" class="creamy-input w-full px-3 py-2 rounded-xl" /></div>
+          <div><label class="block font-semibold mb-1">Email</label><input id="ep-email" type="email" required value="${escapeHtml(u.email || '')}" class="creamy-input w-full px-3 py-2 rounded-xl" /></div>
+          <div class="pt-2 flex justify-end gap-2">
+            <button type="button" onclick="closeModal('modal-profile')" class="btn-taupe px-4 py-2">Cancel</button>
+            <button type="submit" class="btn-charcoal px-4 py-2">Save Profile</button>
+          </div>
+        </form>
+      `;
+      document.getElementById('modal-profile').classList.remove('hidden');
+      document.getElementById('edit-profile-inline-form').addEventListener('submit', async (ev) => {
+        ev.preventDefault();
+        const payload = { fullName: document.getElementById('ep-name').value.trim(), email: document.getElementById('ep-email').value.trim() };
+        try {
+          const updated = await apiFetch('/api/auth/profile', { method: 'PUT', body: JSON.stringify(payload) });
+          state.user = { ...state.user, ...(updated || payload) };
+          sessionStorage.setItem('eime_user', JSON.stringify(state.user));
+          updateAuthUI();
+          closeModal('modal-profile');
+          showToast('Profile saved.', 'success');
+        } catch (err) {
+          showToast(`Profile update failed: ${err.message}`, 'error');
+        }
+      });
+    }
+
+    function openChangePasswordModal() {
+      closeProfileDropdown();
+      document.getElementById('profile-modal-heading').textContent = 'Change Password';
+      document.getElementById('profile-modal-body').innerHTML = `
+        <form id="change-pwd-inline-form" class="space-y-3">
+          <div><label class="block font-semibold mb-1">Current Password</label><input id="cp-old" type="password" required class="creamy-input w-full px-3 py-2 rounded-xl" /></div>
+          <div><label class="block font-semibold mb-1">New Password (min 6 chars)</label><input id="cp-new" type="password" minlength="6" required class="creamy-input w-full px-3 py-2 rounded-xl" /></div>
+          <div class="pt-2 flex justify-end gap-2">
+            <button type="button" onclick="closeModal('modal-profile')" class="btn-taupe px-4 py-2">Cancel</button>
+            <button type="submit" class="btn-charcoal px-4 py-2">Update Password</button>
+          </div>
+        </form>
+      `;
+      document.getElementById('modal-profile').classList.remove('hidden');
+      document.getElementById('change-pwd-inline-form').addEventListener('submit', async (ev) => {
+        ev.preventDefault();
+        try {
+          await apiFetch('/api/auth/change-password', {
+            method: 'POST',
+            body: JSON.stringify({ currentPassword: document.getElementById('cp-old').value, newPassword: document.getElementById('cp-new').value })
+          });
+          closeModal('modal-profile');
+          showToast('Password changed.', 'success');
+        } catch (err) {
+          showToast(`Password change failed: ${err.message}`, 'error');
+        }
+      });
+    }
+
+    function applyPrefs() {
+      document.body.classList.toggle('table-compact', state.prefs.density === 'compact');
+      document.getElementById('pref-theme').value = state.prefs.theme;
+      document.getElementById('pref-density').value = state.prefs.density;
+      document.getElementById('pref-default-route').value = state.prefs.defaultRoute;
+      document.getElementById('pref-alerts').checked = Boolean(state.prefs.alerts);
+    }
+
+    document.getElementById('settings-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      state.prefs = {
+        theme: document.getElementById('pref-theme').value,
+        density: document.getElementById('pref-density').value,
+        defaultRoute: document.getElementById('pref-default-route').value,
+        alerts: document.getElementById('pref-alerts').checked
+      };
+      localStorage.setItem('eime_theme', state.prefs.theme);
+      localStorage.setItem('eime_density', state.prefs.density);
+      localStorage.setItem('eime_default_route', state.prefs.defaultRoute);
+      localStorage.setItem('eime_alerts', String(state.prefs.alerts));
+      applyPrefs();
+
+      if (isAuthenticated()) {
+        try {
+          await apiFetch('/api/settings', { method: 'PUT', body: JSON.stringify(state.prefs) });
+        } catch (_) {}
+      }
+      showToast('Preferences saved.', 'success');
+    });
+
+    async function confirmResetDemo() {
+      if (!confirm('Reset catalog data?')) return;
+      try {
+        await apiFetch('/api/admin/reset', { method: 'POST', body: JSON.stringify({ confirm: true }) });
+        showToast('Backend catalog data reset.', 'success');
+      } catch (_) {
+        state.products = structuredClone(DEMO_SEED.products);
+        state.suppliers = structuredClone(DEMO_SEED.suppliers);
+        state.customers = structuredClone(DEMO_SEED.customers);
+        state.purchaseOrders = structuredClone(DEMO_SEED.purchaseOrders);
+        state.auditLogs = structuredClone(DEMO_SEED.auditLogs);
+        showToast('Catalog sandbox data reset.', 'info');
+      }
+      renderAll();
+    }
+
+    const ROUTE_TITLES = {
+      'overview': 'Overview',
+      'inventory': 'Inventory',
+      'search': 'Search',
+      'categories': 'Categories',
+      'purchase-orders': 'Purchase Orders',
+      'suppliers': 'Suppliers',
+      'customers': 'Customers',
+      'reports': 'Reports',
+      'messages': 'Inbox',
+      'audit-logs': 'Audit Logs',
+      'settings': 'Settings'
+    };
+
+    function navigateTo(route) {
+      const normalized = route === 'dashboard' ? 'overview' : route;
+      state.ui.route = normalized;
+      document.querySelectorAll('.view-panel').forEach(el => el.classList.add('hidden'));
+      const target = document.getElementById(`view-${normalized}`);
+      if (target) target.classList.remove('hidden');
+
+      document.querySelectorAll('.nav-link-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.route === normalized);
+      });
+
+      document.getElementById('topbar-title').textContent = ROUTE_TITLES[normalized] || 'Overview';
+      if (window.innerWidth < 1024) {
+        document.getElementById('sidebar-nav').classList.add('hidden');
+      }
+      if (normalized === 'overview' && state.products.length) {
+        renderOverview();
+      }
+      if (normalized === 'reports' && state.products.length) {
+        drawReportsCharts();
+      }
+    }
+
+    function closeModal(id) {
+      const m = document.getElementById(id);
+      if (m) m.classList.add('hidden');
+    }
+
+    function closeProfileDropdown() {
+      document.getElementById('profile-dropdown').classList.add('hidden');
+      document.getElementById('profile-avatar-btn').setAttribute('aria-expanded', 'false');
+    }
+
+    document.querySelectorAll('.nav-link-btn').forEach(btn => btn.addEventListener('click', () => navigateTo(btn.dataset.route)));
+    document.getElementById('mobile-nav-toggle').addEventListener('click', () => {
+      const nav = document.getElementById('sidebar-nav');
+      nav.classList.toggle('hidden');
+      nav.classList.toggle('flex');
+    });
+    document.getElementById('btn-sync-backend').addEventListener('click', () => syncAllData());
+
+    document.getElementById('profile-avatar-btn').addEventListener('click', (e) => {
+      e.stopPropagation();
+      const dd = document.getElementById('profile-dropdown');
+      const open = dd.classList.toggle('hidden');
+      document.getElementById('profile-avatar-btn').setAttribute('aria-expanded', String(!open));
+    });
+
+    document.addEventListener('click', (e) => {
+      const dd = document.getElementById('profile-dropdown');
+      const btn = document.getElementById('profile-avatar-btn');
+      if (!dd.contains(e.target) && !btn.contains(e.target)) closeProfileDropdown();
+    });
+
+    document.getElementById('global-sku-search').addEventListener('input', e => {
+      state.ui.invSearch = e.target.value;
+      state.ui.invPage = 1;
+      const ded = document.getElementById('dedicated-search-input');
+      if (ded) ded.value = e.target.value;
+      renderSearchResults();
+      renderInventoryTable();
+    });
+    document.getElementById('global-sku-search').addEventListener('keydown', e => {
+      if (e.key === 'Enter') runGlobalSearch();
+    });
+
+    document.getElementById('dedicated-search-input').addEventListener('input', e => {
+      state.ui.invSearch = e.target.value;
+      state.ui.invPage = 1;
+      document.getElementById('global-sku-search').value = e.target.value;
+      renderSearchResults();
+      renderInventoryTable();
+    });
+
+    document.getElementById('inv-search').addEventListener('input', e => { state.ui.invSearch = e.target.value; state.ui.invPage = 1; renderInventoryTable(); });
+    document.getElementById('inv-category').addEventListener('change', e => { state.ui.invCategory = e.target.value; state.ui.invPage = 1; renderInventoryTable(); });
+    document.getElementById('inv-location').addEventListener('change', e => { state.ui.invLocation = e.target.value; state.ui.invPage = 1; renderInventoryTable(); });
+    document.getElementById('inv-status').addEventListener('change', e => { state.ui.invStatus = e.target.value; state.ui.invPage = 1; renderInventoryTable(); });
+    document.getElementById('inv-prev-btn').addEventListener('click', () => { if (state.ui.invPage > 1) { state.ui.invPage--; renderInventoryTable(); } });
+    document.getElementById('inv-next-btn').addEventListener('click', () => { state.ui.invPage++; renderInventoryTable(); });
+
+    document.querySelectorAll('.po-tab').forEach(tab => {
+      tab.addEventListener('click', () => {
+        state.ui.poFilter = tab.dataset.poTab;
+        document.querySelectorAll('.po-tab').forEach(t => {
+          t.className = t === tab
+            ? 'po-tab px-4 py-1.5 rounded-xl text-xs font-semibold btn-charcoal'
+            : 'po-tab px-4 py-1.5 rounded-xl text-xs btn-taupe';
+        });
+        renderPurchaseOrders();
+      });
+    });
+
+    document.getElementById('sup-search').addEventListener('input', e => { state.ui.supSearch = e.target.value; renderSuppliers(); });
+    document.getElementById('cust-search').addEventListener('input', e => { state.ui.custSearch = e.target.value; renderCustomers(); });
+
+    window.addEventListener('DOMContentLoaded', async () => {
+      applyPrefs();
+      updateAuthUI();
+      navigateTo(state.prefs.defaultRoute || 'overview');
+      lucide.createIcons();
+      await syncAllData();
+    });
+  </script>
+</body>
+</html>
