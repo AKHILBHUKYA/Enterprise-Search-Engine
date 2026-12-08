@@ -15,7 +15,7 @@ public class Main {
 
         try (DiskManager disk = new DiskManager(dbPath)) {
 
-            System.out.println("================================");
+            System.out.println("===============");
             System.out.println("  INVENTORY STORAGE ENGINE");
             System.out.println("================================");
 
